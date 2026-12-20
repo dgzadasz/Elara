@@ -16,9 +16,9 @@
     <FontFamily x:Key="DisplayFont">Segoe UI Variable Display, Segoe UI</FontFamily>
     <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
-    <sys:Double x:Key="RadiusControl">8</sys:Double>
-    <CornerRadius x:Key="RadiusSurface">18</CornerRadius>
-    <CornerRadius x:Key="RadiusHero">26</CornerRadius>
+    <sys:Double x:Key="RadiusControl">12</sys:Double>
+    <CornerRadius x:Key="RadiusSurface">24</CornerRadius>
+    <CornerRadius x:Key="RadiusHero">30</CornerRadius>
 
     <Color x:Key="InkColor">#0A0A0B</Color>
     <SolidColorBrush x:Key="BgBrush" Color="#0A0A0B"/>
@@ -114,7 +114,7 @@
         <Setter Property="Background" Value="{StaticResource SurfaceFill}"/>
         <Setter Property="BorderBrush" Value="{StaticResource SurfaceEdge}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="24"/>
+        <Setter Property="CornerRadius" Value="28"/>
         <Setter Property="Padding" Value="24"/>
     </Style>
     <Style x:Key="Card" TargetType="Border" BasedOn="{StaticResource Surface}">
@@ -123,7 +123,7 @@
     <!-- grouped list (settings, devices): one rounded body, rows split by inset hairlines -->
     <Style x:Key="Group" TargetType="Border" BasedOn="{StaticResource Surface}">
         <Setter Property="Padding" Value="22,4"/>
-        <Setter Property="CornerRadius" Value="22"/>
+        <Setter Property="CornerRadius" Value="26"/>
     </Style>
 
     <!-- buttons -->
@@ -523,7 +523,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContextMenu">
-                    <Border Background="#18181B" BorderBrush="#2A2A30" BorderThickness="1" CornerRadius="12" Padding="5">
+                    <Border Background="#18181B" BorderBrush="#2A2A30" BorderThickness="1" CornerRadius="18" Padding="6">
                         <StackPanel IsItemsHost="True"/>
                     </Border>
                 </ControlTemplate>
@@ -536,7 +536,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="MenuItem">
-                    <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="12,7" MinWidth="150">
+                    <Border x:Name="b" Background="Transparent" CornerRadius="12" Padding="12,8" MinWidth="150">
                         <ContentPresenter ContentSource="Header"/>
                     </Border>
                     <ControlTemplate.Triggers>

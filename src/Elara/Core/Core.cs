@@ -88,6 +88,7 @@ public sealed class AppSettings
     public List<Elara.Widgets.WidgetConfig> Widgets { get; set; } = [];
     public List<string> FavoriteWallpapers { get; set; } = [];
     public List<string> WallpaperHistory { get; set; } = [];
+    public Elara.Deskspace.AnimatedSettings Animated { get; set; } = new();
 
     // performance
     public Elara.Widgets.OverlaySettings Overlay { get; set; } = new();

@@ -211,7 +211,7 @@ public sealed class AppearanceSettingsPage : PageBase
                 if (q.Length > 0 && !(name.Contains(q, StringComparison.CurrentCultureIgnoreCase) || sub.Contains(q, StringComparison.CurrentCultureIgnoreCase) || code.StartsWith(q, StringComparison.OrdinalIgnoreCase))) continue;
                 bool selected = code.Length == 0 ? Loc.IsAuto : !Loc.IsAuto && Loc.Current.Code == code;
                 var row = new Grid { Background = Brushes.Transparent, Margin = new Thickness(0, 0, 0, 2) };
-                var bg = new Border { CornerRadius = new CornerRadius(12), Background = Ui.Brush(selected ? "Surface2Brush" : "HoverBrush"), Opacity = selected ? 1 : 0 };
+                var bg = new Border { CornerRadius = new CornerRadius(18), Background = Ui.Brush(selected ? "Surface2Brush" : "HoverBrush"), Opacity = selected ? 1 : 0 };
                 row.Children.Add(bg);
                 var texts = Ui.Stack(Ui.Text(name, "Body"), Ui.Text(sub, "Muted", new Thickness(0, 2, 0, 0)));
                 texts.Margin = new Thickness(14, 10, 14, 10);

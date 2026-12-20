@@ -10,7 +10,7 @@
     <Product>ELARA</Product>
     <Company>dgzadasz</Company>
     <Copyright>Copyright (c) 2026 dgzadasz. All rights reserved.</Copyright>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <InvariantGlobalization>false</InvariantGlobalization>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>

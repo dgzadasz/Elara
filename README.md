@@ -29,9 +29,9 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 | | |
 |---|---|
 | <img src="docs/screenshots/desktop.png" width="440"> | <img src="docs/screenshots/widgets.png" width="440"> |
-| **Desktop Studio**: veja o seu desktop real e experimente um visual antes de aplicar. | **Widget Studio**: 15 widgets, 8 estilos, prévia no seu papel de parede e widgets de verdade na área de trabalho. |
+| **Desktop Studio**: veja o seu desktop real e experimente um visual antes de aplicar. | **Widget Studio**: 18 widgets (incluindo clima, player de música e acesso rápido), 8 estilos, prévia no seu papel de parede e widgets de verdade na área de trabalho. |
 | <img src="docs/screenshots/wallpapers.png" width="440"> | <img src="docs/screenshots/themes.png" width="440"> |
-| **Wallpaper Studio**: biblioteca em mosaico, favoritos, histórico, busca e importação. | **Temas**: 10 modos de um clique e pontos de restauração. |
+| **Wallpaper Studio**: biblioteca em mosaico, favoritos, histórico, busca, importação e **papéis de parede animados** (vídeo e GIF atrás dos ícones, galeria grátis do Wikimedia Commons, importação do Wallpaper Engine, pausa em tela cheia). | **Temas**: 10 modos de um clique e pontos de restauração. |
 
 - **10 One-Click Modes**: Clean White, Dark Minimal, Purple Future, Cyberpunk, Soft Beige, Productivity, Gaming, Glassmorphism, Monochrome e Ultra Clean.
 - **Barra de tarefas e Iniciar**: alinhamento, pesquisa, Visão de Tarefas, transparência, cor de destaque e layout do Iniciar. Cada mudança aparece numa prévia ao vivo.
@@ -131,8 +131,8 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 ### Deskspace
 
 - **Desktop Studio**: your real desktop, rendered live. Try a look before applying it.
-- **Widget Studio**: 15 widgets and 8 styles, previewed on your wallpaper, then placed on the desktop as real widgets.
-- **Wallpaper Studio**: masonry library, favorites, history, search, import and an immersive preview.
+- **Widget Studio**: 18 widgets (including weather, music player and quick launch) and 8 styles, previewed on your wallpaper, then placed on the desktop as real widgets.
+- **Wallpaper Studio**: masonry library, favorites, history, search, import, an immersive preview and **animated wallpapers** (video and GIF behind the icons, a free Wikimedia Commons gallery, Wallpaper Engine video import, pause in fullscreen).
 - **10 One-Click Modes**, plus taskbar and Start menu settings with a live preview.
 - **Restore engine**: the current state is saved before every change, so going back takes one click.
 - **Community themes**: `.elara` packages hold settings and one image, never code.

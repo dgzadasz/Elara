@@ -21,7 +21,7 @@ public sealed class WallpapersPage : PageBase
     /// <summary>One picture in the grid, wherever it comes from.</summary>
     sealed record Tile(string Title, string Meta, double Ratio, Func<double, Border> Picture, Action Open, bool Favorite);
 
-    static int _tab;
+    static int _tab = int.TryParse(Environment.GetEnvironmentVariable("ELARA_WALLPAPER_TAB"), out var t) ? t : 0;
     static string _category = "All";
     string _query = "";
     int _limit = 36;
@@ -35,14 +35,15 @@ public sealed class WallpapersPage : PageBase
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bar.ColumnDefinitions.Add(new ColumnDefinition());
         bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        bar.Children.Add(Ui.Segments(["Collection", "My library", "Favorites", "History"], _tab, i => { _tab = i; _limit = 36; Rebuild(); }));
+        bar.Children.Add(Ui.Segments(["Collection", "My library", "Favorites", "History", "Animated"], _tab, i => { _tab = i; _limit = 36; Rebuild(); }));
 
         var search = new TextBox { Style = Ui.Res<Style>("Field"), Text = _query, Width = 260, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 0, 12, 0), ToolTip = "Search by name, place or photographer" };
         search.TextChanged += (_, _) => { _query = search.Text; _limit = 36; RenderResults(); };
         Grid.SetColumn(search, 1);
         bar.Children.Add(search);
 
-        var import = Ui.Ghost("Import images…", Import);
+        var import = _tab == 4 ? Ui.Ghost("Add video or GIF…", AddAnimated) : Ui.Ghost("Import images…", Import);
+        if (_tab == 4) search.Visibility = Visibility.Collapsed;
         Grid.SetColumn(import, 2);
         bar.Children.Add(import);
         Add(bar);
@@ -56,6 +57,7 @@ public sealed class WallpapersPage : PageBase
     {
         if (_results is null) return;
         _results.Children.Clear();
+        if (_tab == 4) { RenderAnimated(); return; }
         var q = _query.Trim();
 
         List<Tile> tiles;
@@ -121,6 +123,243 @@ public sealed class WallpapersPage : PageBase
             more.Margin = new Thickness(0, 12, 0, 0);
             _results.Children.Add(more);
         }
+    }
+
+    // ---- animated wallpapers --------------------------------------------------------------
+
+    static AnimatedSettings Anim => AppSettings.Current.Animated;
+
+    static void SaveAnim()
+    {
+        AppSettings.Current.Save();
+        AnimatedWallpaper.Apply();
+    }
+
+    async void AddAnimated()
+    {
+        var dlg = new OpenFileDialog
+        {
+            Title = "Add animated wallpapers", Multiselect = true,
+            Filter = "Videos and GIFs|" + string.Join(";", AnimatedWallpaper.Extensions.Select(e => "*" + e)),
+        };
+        if (dlg.ShowDialog() != true) return;
+        foreach (var picked in dlg.FileNames)
+        {
+            var f = picked;
+            if (LiveGallery.NeedsConversion(f))
+            {
+                Notifications.Post("Wallpapers", "Preparing video", Path.GetFileName(f));
+                try { f = await LiveGallery.ImportAsync(f); }
+                catch (Exception ex) { Log.Warn($"convert {f}: {ex.Message}"); Notifications.Post("Wallpapers", "Could not use this video", ex.Message); continue; }
+            }
+            if (!Anim.Library.Contains(f, StringComparer.OrdinalIgnoreCase)) Anim.Library.Add(f);
+        }
+        if (Anim.Path.Length == 0 && Anim.Library.Count > 0) Anim.Path = Anim.Library[0];
+        AppSettings.Current.Save();
+        _tab = 4;
+        Rebuild();
+    }
+
+    static FrameworkElement Rounded(FrameworkElement child, double height, double radius = 22)
+    {
+        var host = new Border { Height = height, Child = child, Background = Brushes.Black };
+        host.SizeChanged += (_, e) => host.Clip = new RectangleGeometry(new Rect(e.NewSize), radius, radius);
+        return host;
+    }
+
+    void RenderAnimated()
+    {
+        var a = Anim;
+        var files = a.Library.Where(File.Exists).ToList();
+
+        // what is on the desktop now
+        var current = a.Path.Length > 0 && File.Exists(a.Path) ? a.Path : null;
+        UIElement preview;
+        if (current is null)
+            preview = Rounded(new Grid { Background = Ui.Brush("Surface2Brush"), Children = { Ui.Text("Add a video or a GIF to begin.", "Muted").Also(t => { t.HorizontalAlignment = HorizontalAlignment.Center; t.VerticalAlignment = VerticalAlignment.Center; }) } }, 110);
+        else if (current.EndsWith(".gif", StringComparison.OrdinalIgnoreCase))
+        {
+            var gif = new GifPlayer(current, Stretch.UniformToFill);
+            gif.Play();
+            preview = Rounded(gif.View, 240);
+        }
+        else
+        {
+            var me = new MediaElement { Source = new Uri(current), LoadedBehavior = MediaState.Manual, UnloadedBehavior = MediaState.Close, IsMuted = true, Stretch = Stretch.UniformToFill };
+            me.Loaded += (_, _) => me.Play();
+            me.MediaEnded += (_, _) => { me.Position = TimeSpan.Zero; me.Play(); };
+            preview = Rounded(me, 240);
+        }
+
+        var head = Ui.Stack(Ui.Text("ANIMATED WALLPAPER", "Label"),
+            Ui.Text(current is null ? "Video and GIF wallpapers" : Path.GetFileNameWithoutExtension(current), "PageTitle", new Thickness(0, 8, 0, 0)),
+            Ui.Text("Plays behind your desktop icons. It pauses on its own while a game or any app is fullscreen, so it never costs you FPS.", "Muted", new Thickness(0, 6, 0, 16)),
+            preview);
+        var status = AnimatedWallpaper.Status;
+        if (a.Enabled && status.Length > 0) head.Children.Add(Ui.Text(status, "Muted", new Thickness(2, 10, 0, 0)));
+        _results.Children.Add(new Border { Style = Ui.Res<Style>("Surface"), Padding = new Thickness(28), Child = head, Margin = new Thickness(0, 0, 0, 10) });
+        RenderGallery();
+
+        var group = new StackPanel();
+        group.Children.Add(Ui.Setting("Animated wallpaper on", "Turn off to go back to your still wallpaper.",
+            Ui.Switch(a.Enabled, v => { a.Enabled = v; SaveAnim(); RenderResults(); }, current is not null)));
+        group.Children.Add(Ui.Setting("Pause in fullscreen", "Games, videos and presentations get the whole PC.",
+            Ui.Switch(a.PauseFullscreen, v => { a.PauseFullscreen = v; SaveAnim(); })));
+        group.Children.Add(Ui.Setting("Pause on battery", "Saves battery on laptops.",
+            Ui.Switch(a.PauseOnBattery, v => { a.PauseOnBattery = v; SaveAnim(); })));
+        group.Children.Add(Ui.Setting("Sound", "Videos play muted unless you turn this on.",
+            Ui.Switch(!a.Muted, v => { a.Muted = !v; SaveAnim(); })));
+        group.Children.Add(Ui.Setting("Fit", "Fill crops the edges; Fit shows the whole video.",
+            Ui.Segments(["Fill", "Fit"], a.Fit, i => { a.Fit = i; SaveAnim(); }), divider: false));
+        _results.Children.Add(Ui.Text("SETTINGS", "Label", new Thickness(4, 8, 0, 10)));
+        _results.Children.Add(new Border { Style = Ui.Res<Style>("Group"), Child = group });
+
+        // one choice per monitor
+        var monitors = AnimatedWallpaper.Monitors();
+        if (monitors.Count > 1)
+        {
+            _results.Children.Add(Ui.Text("MONITORS", "Label", new Thickness(4, 28, 0, 10)));
+            var mg = new StackPanel();
+            for (int i = 0; i < monitors.Count; i++)
+            {
+                var m = monitors[i];
+                var options = new List<(string Label, string? Value)> { (Loc.T("Same as the others"), null), (Loc.T("Still wallpaper"), "") };
+                options.AddRange(files.Select(f => (Path.GetFileNameWithoutExtension(f), (string?)f)));
+                a.PerMonitor.TryGetValue(m.Device, out var chosen);
+                var box = new ComboBox { MinWidth = 240, ItemsSource = options.Select(o => o.Label).ToList(), SelectedIndex = Math.Max(0, options.FindIndex(o => o.Value == chosen)) };
+                box.SelectionChanged += (_, _) =>
+                {
+                    var v = options[box.SelectedIndex].Value;
+                    if (v is null) a.PerMonitor.Remove(m.Device); else a.PerMonitor[m.Device] = v;
+                    SaveAnim();
+                };
+                mg.Children.Add(Ui.Setting(string.Format(Loc.T("Monitor {0}"), m.Number) + (m.Primary ? " · " + Loc.T("main") : ""), $"{m.Bounds.Width} × {m.Bounds.Height}", box, divider: i < monitors.Count - 1));
+            }
+            _results.Children.Add(new Border { Style = Ui.Res<Style>("Group"), Child = mg });
+        }
+
+        // people who own Wallpaper Engine can bring its video wallpapers along
+        var we = LiveGallery.WallpaperEngineVideos().Where(v => !a.Library.Contains(v.File, StringComparer.OrdinalIgnoreCase)).ToList();
+        if (we.Count > 0)
+        {
+            var import = Ui.Primary(string.Format(Loc.T("Import {0} from Wallpaper Engine"), we.Count), () =>
+            {
+                a.Library.AddRange(we.Select(v => v.File));
+                if (a.Path.Length == 0) a.Path = a.Library[0];
+                AppSettings.Current.Save();
+                RenderResults();
+            });
+            _results.Children.Add(new Border { Style = Ui.Res<Style>("Group"), Margin = new Thickness(0, 28, 0, 0),
+                Child = Ui.Setting("Wallpaper Engine", "Video wallpapers you subscribed to on Steam. Scene and web wallpapers only run inside Wallpaper Engine.", import, divider: false) });
+        }
+
+        _results.Children.Add(Ui.Text("YOUR ANIMATED WALLPAPERS", "Label", new Thickness(4, 28, 0, 12)));
+        if (files.Count == 0)
+        {
+            _results.Children.Add(Blocks.Empty("\uE714", "No animated wallpapers yet", "Add MP4, WebM, MKV, MOV, WMV or GIF files. They stay where they are; ELARA only remembers where.", Ui.Primary("Add video or GIF…", AddAnimated)));
+            return;
+        }
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
+        foreach (var f in files)
+        {
+            bool active = f.Equals(a.Path, StringComparison.OrdinalIgnoreCase);
+            var thumb = new Image { Source = ShellThumbnail.Get(f), Stretch = Stretch.UniformToFill };
+            var pic = Rounded(new Grid { Children = { thumb } }, 170, 18);
+            if (active) ((Border)pic).BorderBrush = Ui.Brush("TextBrush");
+            var name = Ui.Text(Path.GetFileNameWithoutExtension(f), "Body", new Thickness(4, 10, 4, 0));
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            var meta = Ui.Text(active ? Loc.T("On your desktop") : Path.GetExtension(f).TrimStart('.').ToUpperInvariant(), "Muted", new Thickness(4, 2, 4, 0));
+            var use = Ui.Primary(active ? "In use" : "Use", () => { a.Path = f; a.Enabled = true; SaveAnim(); RenderResults(); });
+            use.IsEnabled = !active || !a.Enabled;
+            var remove = Ui.Ghost("Remove", () =>
+            {
+                a.Library.Remove(f);
+                if (a.Path == f) { a.Path = a.Library.FirstOrDefault(File.Exists) ?? ""; if (a.Path.Length == 0) a.Enabled = false; }
+                foreach (var k in a.PerMonitor.Where(kv => kv.Value == f).Select(kv => kv.Key).ToList()) a.PerMonitor.Remove(k);
+                SaveAnim();
+                RenderResults();
+            });
+            remove.Margin = new Thickness(8, 0, 0, 0);
+            var actions = Ui.Row(use, remove);
+            actions.Margin = new Thickness(0, 10, 0, 0);
+            grid.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 18, 24), Children = { pic, name, meta, actions } });
+        }
+        _results.Children.Add(grid);
+        _results.Children.Add(Ui.Text("MP4 and MKV play everywhere. WebM needs the free VP9 Video Extensions from the Microsoft Store, which most Windows 11 PCs already have.", "Muted", new Thickness(4, 4, 0, 0)));
+    }
+
+    static int _topic;
+    static readonly HashSet<string> Downloading = [];
+
+    void RenderGallery()
+    {
+        var a = Anim;
+        _results.Children.Add(Ui.Text("FREE GALLERY", "Label", new Thickness(4, 22, 0, 6)));
+        _results.Children.Add(Ui.Text("Real timelapses and footage from Wikimedia Commons, free to use and credited to who made them. One click downloads and applies.", "Muted", new Thickness(4, 0, 0, 14)));
+        _results.Children.Add(Ui.Segments(LiveGallery.Topics.Select(t => t.Name).ToArray(), _topic, i => { _topic = i; RenderResults(); }));
+        var host = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
+        host.Children.Add(Ui.Text("Loading…", "Muted", new Thickness(4, 0, 0, 0)));
+        _results.Children.Add(host);
+        var topic = _topic;
+        _ = LoadGallery(host, topic);
+    }
+
+    async Task LoadGallery(StackPanel host, int topic)
+    {
+        var a = Anim;
+        List<LiveVideo> videos;
+        try { videos = await LiveGallery.SearchAsync(LiveGallery.Topics[topic].Query); }
+        catch (Exception ex)
+        {
+            Log.Warn($"live gallery: {ex.Message}");
+            host.Children.Clear();
+            host.Children.Add(Ui.Text("The gallery needs an internet connection.", "Muted", new Thickness(4, 0, 0, 0)));
+            return;
+        }
+        if (topic != _topic) return;
+        host.Children.Clear();
+        if (videos.Count == 0) { host.Children.Add(Ui.Text("Nothing here right now.", "Muted", new Thickness(4, 0, 0, 0))); return; }
+        var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = 3 };
+        foreach (var v in videos.Take(18))
+        {
+            var local = LiveGallery.LocalPath(v);
+            bool have = File.Exists(local);
+            var pic = Blocks.RemotePicture(() => RemoteImages.GetAsync(v.PosterUrl, "live"), 640, 170, 18);
+            var name = Ui.Text(v.Title, "Body", new Thickness(4, 10, 4, 0));
+            name.TextTrimming = TextTrimming.CharacterEllipsis;
+            var credit = Ui.Text($"{(v.Author.Length > 0 ? v.Author : "Wikimedia Commons")} · {v.License} · {v.Height}p · {TimeSpan.FromSeconds(v.Seconds):m\\:ss}", "Muted", new Thickness(4, 2, 4, 0));
+            credit.TextTrimming = TextTrimming.CharacterEllipsis;
+            Button use = null!;
+            use = Ui.Primary(Downloading.Contains(v.VideoUrl) ? "Downloading…" : have ? "Use" : "Download and use", async () =>
+            {
+                if (!Downloading.Add(v.VideoUrl)) return;
+                use.IsEnabled = false;
+                var label = new Progress<double>(p => use.Content = string.Format(Loc.T("Downloading {0}%"), (int)(p * 100)));
+                try
+                {
+                    var file = await LiveGallery.DownloadAsync(v, label);
+                    if (!a.Library.Contains(file, StringComparer.OrdinalIgnoreCase)) a.Library.Insert(0, file);
+                    a.Path = file;
+                    a.Enabled = true;
+                    SaveAnim();
+                    Notifications.Post("Wallpapers", "Animated wallpaper applied", v.Title);
+                }
+                catch (Exception ex)
+                {
+                    Log.Warn($"live download {v.PageUrl}: {ex.Message}");
+                    Notifications.Post("Wallpapers", "Download failed", "Check your connection.");
+                }
+                finally { Downloading.Remove(v.VideoUrl); }
+                RenderResults();
+            });
+            use.IsEnabled = !Downloading.Contains(v.VideoUrl);
+            var source = Ui.Ghost("Source", () => Process.Start(new ProcessStartInfo(v.PageUrl) { UseShellExecute = true }));
+            source.Margin = new Thickness(8, 0, 0, 0);
+            var actions = Ui.Row(use, source);
+            actions.Margin = new Thickness(0, 10, 0, 0);
+            grid.Children.Add(new StackPanel { Margin = new Thickness(0, 0, 18, 24), Children = { pic, name, credit, actions } });
+        }
+        host.Children.Add(grid);
     }
 
     static string? CollectionTitle(string path) =>

@@ -86,7 +86,7 @@ public sealed class WidgetsPage : PageBase
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(30) });
                 row.ColumnDefinitions.Add(new ColumnDefinition());
                 row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-                var bg = new Border { CornerRadius = new CornerRadius(10), Background = Ui.Brush(sel ? "Surface2Brush" : "HoverBrush"), Opacity = sel ? 1 : 0 };
+                var bg = new Border { CornerRadius = new CornerRadius(16), Background = Ui.Brush(sel ? "Surface2Brush" : "HoverBrush"), Opacity = sel ? 1 : 0 };
                 Grid.SetColumnSpan(bg, 3);
                 row.Children.Add(bg);
                 row.Children.Add(Ui.Icon(spec.Glyph, 13, spec.Available ? (sel ? "TextBrush" : "MutedBrush") : "FaintBrush").Spaced(new Thickness(10, 0, 0, 0)));
@@ -153,7 +153,7 @@ public sealed class WidgetsPage : PageBase
 
         if (_draft.Kind is WidgetKind.Clock or WidgetKind.WorldClock)
             _options.Children.Add(Toggle("Show seconds", _draft.ShowSeconds, v => _draft.ShowSeconds = v));
-        if (_draft.Kind is WidgetKind.Clock or WidgetKind.WorldClock or WidgetKind.Cpu or WidgetKind.Ram or WidgetKind.Performance)
+        if (_draft.Kind is WidgetKind.Clock or WidgetKind.WorldClock or WidgetKind.Cpu or WidgetKind.Ram or WidgetKind.Performance or WidgetKind.Weather or WidgetKind.Gpu or WidgetKind.Vram)
             _options.Children.Add(Toggle("Show details", _draft.ShowDetails, v => _draft.ShowDetails = v));
         if (_draft.Kind == WidgetKind.WorldClock)
         {
@@ -168,6 +168,9 @@ public sealed class WidgetsPage : PageBase
             }
             _options.Children.Add(cities);
         }
+
+        if (_draft.Kind == WidgetKind.QuickLaunch) BuildAppPicker();
+        if (_draft.Kind == WidgetKind.Weather) BuildCityPicker();
 
         var primary = Ui.Primary(_editingId is null ? "Add to desktop" : "Save changes", () =>
         {
@@ -192,6 +195,83 @@ public sealed class WidgetsPage : PageBase
             _options.Children.Add(cancel);
         }
         _options.Children.Add(Ui.Text("Widgets stay on the desktop while ELARA is running.", "Muted", new Thickness(0, 16, 0, 0)));
+    }
+
+    string _appQuery = "";
+
+    void BuildAppPicker()
+    {
+        _options.Children.Add(Ui.Text("APPS", "Label", new Thickness(0, 22, 0, 4)));
+        _options.Children.Add(Ui.Text($"{_draft.Apps.Count} of 12 chosen. Click to add or remove.", "Muted", new Thickness(0, 0, 0, 10)));
+        var search = new TextBox { Style = Ui.Res<Style>("Field"), Text = _appQuery, ToolTip = "Search apps" };
+        var list = new StackPanel();
+        var scroll = new ScrollViewer { MaxHeight = 280, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = list, Margin = new Thickness(0, 8, 0, 0) };
+        void Fill()
+        {
+            list.Children.Clear();
+            var apps = StartMenuApps.All().Where(a => _appQuery.Length == 0 || a.Name.Contains(_appQuery, StringComparison.CurrentCultureIgnoreCase))
+                .OrderByDescending(a => _draft.Apps.Contains(a.Path)).Take(60);
+            foreach (var app in apps)
+            {
+                bool on = _draft.Apps.Contains(app.Path);
+                var row = new StackPanel { Orientation = Orientation.Horizontal };
+                row.Children.Add(new Image { Source = StartMenuApps.Icon(app.Path), Width = 22, Height = 22, Margin = new Thickness(0, 0, 10, 0) });
+                row.Children.Add(Ui.Text(app.Name, "Body"));
+                if (on) row.Children.Add(Ui.Icon("\uE73E", 12, "GoodBrush").Also(i => i.Margin = new Thickness(10, 0, 0, 0)));
+                var b = new Button { Content = row, Style = Ui.Res<Style>("GhostButton"), HorizontalContentAlignment = HorizontalAlignment.Left, HorizontalAlignment = HorizontalAlignment.Stretch, Margin = new Thickness(0, 0, 0, 4), Opacity = on ? 1 : 0.85 };
+                b.Click += (_, _) =>
+                {
+                    if (!_draft.Apps.Remove(app.Path) && _draft.Apps.Count < 12) _draft.Apps.Add(app.Path);
+                    RefreshStage();
+                    Rebuild();
+                };
+                list.Children.Add(b);
+            }
+        }
+        search.TextChanged += (_, _) => { _appQuery = search.Text; Fill(); };
+        Fill();
+        _options.Children.Add(search);
+        _options.Children.Add(scroll);
+    }
+
+    void BuildCityPicker()
+    {
+        _options.Children.Add(Ui.Text("CITY", "Label", new Thickness(0, 22, 0, 4)));
+        _options.Children.Add(Ui.Text(string.IsNullOrEmpty(_draft.City) ? "Type a city and press Search." : _draft.City, "Muted", new Thickness(0, 0, 0, 10)));
+        var box = new TextBox { Style = Ui.Res<Style>("Field"), ToolTip = "City" };
+        var results = new WrapPanel { Margin = new Thickness(0, 10, 0, 0) };
+        async Task Search()
+        {
+            if (box.Text.Trim().Length < 2) return;
+            results.Children.Clear();
+            results.Children.Add(Ui.Text("Searching…", "Muted"));
+            try
+            {
+                var places = await WeatherService.SearchAsync(box.Text);
+                results.Children.Clear();
+                if (places.Count == 0) results.Children.Add(Ui.Text("No city found.", "Muted"));
+                foreach (var p in places)
+                {
+                    var r = new RadioButton { Content = p.Label, Style = Ui.Res<Style>("Chip"), Margin = new Thickness(0, 0, 6, 8) };
+                    r.Click += (_, _) => { _draft.City = p.Name; _draft.Latitude = p.Latitude; _draft.Longitude = p.Longitude; RefreshStage(); Rebuild(); };
+                    results.Children.Add(r);
+                }
+            }
+            catch (Exception ex)
+            {
+                results.Children.Clear();
+                results.Children.Add(Ui.Text("Search failed. Check your connection.", "Muted"));
+                Log.Warn($"city search: {ex.Message}");
+            }
+        }
+        box.KeyDown += async (_, e) => { if (e.Key == System.Windows.Input.Key.Enter) await Search(); };
+        var go = Ui.Ghost("Search", async () => await Search());
+        go.Margin = new Thickness(0, 8, 0, 0);
+        _options.Children.Add(box);
+        _options.Children.Add(go);
+        _options.Children.Add(results);
+        _options.Children.Add(Toggle("Fahrenheit", _draft.Fahrenheit, v => _draft.Fahrenheit = v));
+        _options.Children.Add(Ui.Text("Only the city you search for is sent to Open-Meteo, a free weather service. ELARA never uses your location.", "Muted", new Thickness(0, 12, 0, 0)));
     }
 
     FrameworkElement Slider(string label, double min, double max, double value, Action<double> set, Func<double, string> fmt)

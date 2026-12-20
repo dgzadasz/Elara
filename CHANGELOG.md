@@ -1,5 +1,35 @@
 # Changelog
 
+## 0.5.0
+
+**Papel de parede animado (Windows)**
+
+- Nova aba **Animados** em Papéis de parede: vídeos (MP4, WebM, MKV, MOV, WMV) e GIFs rodando atrás dos ícones da área de trabalho, um por monitor ou o mesmo em todos.
+- **Galeria grátis** com timelapses e vídeos reais do Wikimedia Commons (céu, aurora, céu noturno, oceano, natureza, floresta, espaço e cidades), com crédito a quem fez. Um clique baixa, converte e aplica.
+- Quem já tem o Wallpaper Engine pode importar os papéis de parede em vídeo que assinou na Steam.
+- Pausa sozinho em tela cheia (jogos não perdem FPS) e na bateria; sem som por padrão; preencher ou ajustar; volta sozinho se o Explorer reiniciar e devolve o papel de parede normal ao desligar.
+
+**Widgets**
+
+- **Acesso rápido**: até 12 apps do Menu Iniciar, com ícone.
+- **Clima**: cidade escolhida por você, agora e próximos dias (Open-Meteo, sem usar sua localização).
+- **Player de música**: o que está tocando em qualquer app, com capa e controles.
+
+**Visual**
+
+- Interface mais arredondada: área principal flutuante, cantos arredondados do Windows 11 nas janelas, cards e menus mais suaves.
+- A logo do ELARA gira devagar na barra lateral.
+
+**Correções**
+
+- Os textos não piscam mais em inglês ao clicar ou atualizar a tela.
+
+**English**
+
+- Animated wallpapers: video and GIF behind the desktop icons, per monitor, with a free Wikimedia Commons gallery and Wallpaper Engine video import. Pauses in fullscreen and on battery.
+- New Quick Launch, Weather and Music Player widgets.
+- Rounder interface, spinning logo, and no more English flashes when the page updates.
+
 ## 0.4.0
 
 **Desempenho (Windows)**

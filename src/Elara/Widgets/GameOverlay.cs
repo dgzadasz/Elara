@@ -128,7 +128,7 @@ public static class GameOverlay
         "explorer", "dwm", "Elara", "ELARA-Setup", "chrome", "msedge", "firefox", "opera", "opera_gx", "brave", "vivaldi", "arc", "discord", "spotify",
         "steamwebhelper", "steam", "EpicGamesLauncher", "Battle.net", "RiotClientUx", "RiotClientServices", "Code", "devenv", "Teams", "ms-teams", "slack", "obs64",
         "ApplicationFrameHost", "SearchHost", "StartMenuExperienceHost", "ShellExperienceHost", "TextInputHost", "LockApp", "vlc", "mpc-hc64", "Video.UI",
-        "Microsoft.Media.Player", "Photos", "Claude", "WhatsApp", "Telegram", "Notion", "Figma", "powershell", "WindowsTerminal", "cmd",
+        "Microsoft.Media.Player", "Photos", "WhatsApp", "Telegram", "Notion", "Figma", "powershell", "WindowsTerminal", "cmd",
     };
 
     static GameOverlay()

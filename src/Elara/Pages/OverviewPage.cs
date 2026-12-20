@@ -138,7 +138,7 @@ public sealed class OverviewPage : PageBase
         Grid.SetColumn(right, 2);
         g.Children.Add(right);
 
-        var hover = new Border { CornerRadius = new CornerRadius(12), Background = Ui.Brush("HoverBrush"), Opacity = 0, Margin = new Thickness(-12, -4, -12, -4) };
+        var hover = new Border { CornerRadius = new CornerRadius(18), Background = Ui.Brush("HoverBrush"), Opacity = 0, Margin = new Thickness(-12, -4, -12, -4) };
         Grid.SetColumnSpan(hover, 3);
         g.Children.Insert(0, hover);
         g.MouseEnter += (_, _) => Motion.Animate(hover, OpacityProperty, 1, 140);

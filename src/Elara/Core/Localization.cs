@@ -132,8 +132,41 @@ public static class Loc
     public static void Watch(Visual root)
     {
         if (root is not FrameworkElement fe) return;
-        fe.LayoutUpdated += (_, _) => Schedule(root);
+        // LayoutUpdated runs inside WPF's layout pass, before the frame is drawn. Translating right here
+        // (not in a later dispatcher job) means English text never reaches the screen: a changed Text makes
+        // the layout manager measure again in the same pass, and only then is the frame rendered.
+        fe.LayoutUpdated += (_, _) => WalkNow(root);
         Schedule(root);
+        if (Environment.GetEnvironmentVariable("ELARA_I18N_PROBE") == "1") Probe(root);
+    }
+
+    /// <summary>Test aid: counts text drawn while still untranslated, once per rendered frame.</summary>
+    static void Probe(Visual root)
+    {
+        int frames = 0, flashes = 0;
+        System.Windows.Media.CompositionTarget.Rendering += (_, _) =>
+        {
+            frames++;
+            int n = 0;
+            void Scan(DependencyObject d)
+            {
+                if (d is TextBlock tb && tb.IsVisible && tb.Text.Length >= 2 && tb.Inlines.Count <= 1 && T(tb.Text) != tb.Text) { n++; if (flashes < 40) Log.Info($"i18n probe: untranslated on screen: \"{tb.Text}\""); }
+                for (int i = 0; i < VisualTreeHelper.GetChildrenCount(d); i++) Scan(VisualTreeHelper.GetChild(d, i));
+            }
+            Scan(root);
+            flashes += n;
+            if (frames % 300 == 0 || n > 0) Log.Info($"i18n probe: frame {frames}, untranslated now {n}, total {flashes}");
+        };
+    }
+
+    static bool _walking;
+
+    static void WalkNow(Visual root)
+    {
+        if (_walking || _map.Count == 0) return;
+        _walking = true;
+        try { Walk(root); }
+        finally { _walking = false; }
     }
 
     static void Schedule(Visual root)

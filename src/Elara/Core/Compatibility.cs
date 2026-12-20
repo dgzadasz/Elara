@@ -49,7 +49,7 @@ public static class Compatibility
             new("Deskspace", "Apps / system dark mode", Support.Available, "Personalize registry values"),
             new("Deskspace", "Transparency effects", Support.Available, "Personalize registry values"),
             new("Deskspace", "Show / hide desktop icons", Support.Available, "Shell desktop view"),
-            new("Deskspace", "Animated and video wallpaper", Support.Planned, "Phase 2"),
+            new("Deskspace", "Animated and video wallpaper", Support.Available, "Video and GIF behind the desktop icons"),
             new("Taskbar", "Alignment (left / center)", w11 ? Support.Available : Support.Unsupported, w11 ? "TaskbarAl" : "Windows 11 only"),
             new("Taskbar", "Small buttons", w11 ? Support.Unsupported : Support.Available, w11 ? "Removed by Microsoft on Windows 11" : "TaskbarSmallIcons"),
             new("Taskbar", "Search box mode", Support.Available, "SearchboxTaskbarMode"),

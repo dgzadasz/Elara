@@ -48,7 +48,7 @@ public sealed class DesktopPage : PageBase
         {
             var thumb = new Border
             {
-                Width = 108, Height = 61, CornerRadius = new CornerRadius(10), ClipToBounds = true,
+                Width = 108, Height = 61, CornerRadius = new CornerRadius(16), ClipToBounds = true,
                 Background = new ImageBrush(WallpaperArt.Render(m, 216, 122)) { Stretch = Stretch.UniformToFill },
                 BorderBrush = Ui.Brush(_trying?.Id == m.Id ? "TextBrush" : "LineBrush"),
                 BorderThickness = new Thickness(_trying?.Id == m.Id ? 2 : 1),

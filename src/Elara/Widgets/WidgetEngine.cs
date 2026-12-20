@@ -10,6 +10,7 @@ using System.Windows.Media.Effects;
 using System.Windows.Shapes;
 using Elara.Core;
 using Elara.DeviceHub;
+using Elara.UI;
 
 namespace Elara.Widgets;
 
@@ -30,8 +31,18 @@ public sealed class WidgetConfig
     public bool ShowDetails { get; set; } = true;
     public string Zone { get; set; } = "Tokyo Standard Time";
     public string Note { get; set; } = "";
+    public List<string> Apps { get; set; } = [];
+    public string City { get; set; } = "";
+    public double Latitude { get; set; } = double.NaN;
+    public double Longitude { get; set; } = double.NaN;
+    public bool Fahrenheit { get; set; } = !System.Globalization.RegionInfo.CurrentRegion.IsMetric;
 
-    public WidgetConfig Clone() => (WidgetConfig)MemberwiseClone();
+    public WidgetConfig Clone()
+    {
+        var c = (WidgetConfig)MemberwiseClone();
+        c.Apps = [.. Apps];
+        return c;
+    }
 }
 
 public sealed record WidgetSpec(WidgetKind Kind, string Name, string Group, string Glyph, string Description, string? Unavailable = null)
@@ -57,9 +68,9 @@ public static class WidgetCatalog
         new(WidgetKind.Gpu, "GPU Monitor", "System", "\uE7F8", "Graphics load and temperature."),
         new(WidgetKind.Vram, "VRAM Monitor", "System", "\uE7F8", "Video memory in use."),
         new(WidgetKind.Fps, "FPS", "System", "\uE7FC", "Frame rate of the game you are playing, or the last one."),
-        new(WidgetKind.Weather, "Weather", "Life", "\uE9CA", "", "Needs a weather source and your consent for location."),
-        new(WidgetKind.Music, "Music Player", "Life", "\uE8D6", "", "Needs the media session bridge (next update)."),
-        new(WidgetKind.QuickLaunch, "Quick Launch", "Productivity", "\uE8FC", "", "Needs the app picker shared with the Dock."),
+        new(WidgetKind.Weather, "Weather", "Life", "\uE9CA", "Now and the next days, for a city you choose."),
+        new(WidgetKind.Music, "Music Player", "Life", "\uE8D6", "Whatever is playing: Spotify, your browser, any player."),
+        new(WidgetKind.QuickLaunch, "Quick Launch", "Productivity", "\uE8FC", "Your favorite apps, one click away."),
     ];
 
     public static WidgetSpec Get(WidgetKind k) => All.First(s => s.Kind == k);
@@ -130,6 +141,27 @@ public sealed class WidgetView : Border
     }
 
     // ---- building blocks ----
+
+    /// <summary>A button with no chrome: a soft highlight on hover, nothing else.</summary>
+    static ControlTemplate Flat()
+    {
+        var t = new ControlTemplate(typeof(Button));
+        var b = new FrameworkElementFactory(typeof(Border), "b");
+        b.SetValue(Border.CornerRadiusProperty, new CornerRadius(10));
+        b.SetValue(Border.BackgroundProperty, Brushes.Transparent);
+        b.SetValue(Border.PaddingProperty, new TemplateBindingExtension(Control.PaddingProperty));
+        var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+        cp.SetValue(HorizontalAlignmentProperty, HorizontalAlignment.Center);
+        b.AppendChild(cp);
+        t.VisualTree = b;
+        var hover = new Trigger { Property = IsMouseOverProperty, Value = true };
+        hover.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(0x22, 255, 255, 255)), "b"));
+        t.Triggers.Add(hover);
+        var press = new Trigger { Property = System.Windows.Controls.Primitives.ButtonBase.IsPressedProperty, Value = true };
+        press.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(0x38, 255, 255, 255)), "b"));
+        t.Triggers.Add(press);
+        return t;
+    }
 
     /// <summary>Runs start while a live widget is on screen and stop when it goes away.</summary>
     void Watch(Action start, Action stop)
@@ -389,6 +421,117 @@ public sealed class WidgetView : Border
                 Watch(() => GameOverlay.Watch(onSample), () => GameOverlay.Unwatch(onSample));
                 break;
             }
+            case WidgetKind.QuickLaunch:
+            {
+                sp.Children.Add(Sub("QUICK LAUNCH", 11));
+                var grid = new System.Windows.Controls.Primitives.UniformGrid { Columns = Compact ? 6 : 4, Margin = new Thickness(-4, 8, -4, 0) };
+                var apps = _cfg.Apps.Count > 0 ? _cfg.Apps : StartMenuApps.All().Where(a => a.Name is "File Explorer" or "Explorador de Arquivos" or "Calculator" or "Calculadora" or "Notepad" or "Bloco de Notas" or "Settings" or "Configurações").Select(a => a.Path).Take(4).ToList();
+                foreach (var path in apps.Take(12))
+                {
+                    var icon = new Image { Source = StartMenuApps.Icon(path), Width = 34, Height = 34 };
+                    var name = new TextBlock { Text = StartMenuApps.NameOf(path), FontSize = 10.5, Foreground = _look.Muted, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 64, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 5, 0, 0) };
+                    var cell = new StackPanel { Children = { icon } };
+                    if (!Compact) cell.Children.Add(name);
+                    var b = new Button { Content = cell, ToolTip = StartMenuApps.NameOf(path), Template = Flat(), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6), Margin = new Thickness(2), Cursor = Cursors.Hand, Width = 72 };
+                    if (_live) b.Click += (_, _) => StartMenuApps.Launch(path);
+                    grid.Children.Add(b);
+                }
+                if (apps.Count == 0) sp.Children.Add(Sub("Pick apps in Widget Studio."));
+                sp.Children.Add(grid);
+                break;
+            }
+            case WidgetKind.Weather:
+            {
+                var place = Sub(string.IsNullOrEmpty(_cfg.City) ? "WEATHER" : _cfg.City.ToUpperInvariant(), 11);
+                place.FontWeight = FontWeights.SemiBold;
+                var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 6, 0, 0) };
+                var icon = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 38, Text = "\uE9CA", VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
+                var t = Head(46);
+                t.Text = "—";
+                row.Children.Add(icon);
+                row.Children.Add(t);
+                var d = Sub(double.IsNaN(_cfg.Latitude) ? "Choose a city in Widget Studio." : "Loading…");
+                var days = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 14, 0, 0) };
+                sp.Children.Add(place);
+                sp.Children.Add(row);
+                sp.Children.Add(d);
+                if (_cfg.ShowDetails && !Compact) sp.Children.Add(days);
+                async Task Load()
+                {
+                    if (double.IsNaN(_cfg.Latitude)) return;
+                    var f = await WeatherService.GetAsync(_cfg.Latitude, _cfg.Longitude, _cfg.Fahrenheit);
+                    if (f is null) { d.Text = "Weather unavailable right now."; return; }
+                    var (text, glyph) = WeatherService.Describe(f.Code, f.IsDay);
+                    icon.Text = glyph;
+                    t.Text = $"{Math.Round(f.Temperature):0}°";
+                    d.Text = $"{Loc.T(text)} · {Loc.T("feels like")} {Math.Round(f.Feels):0}° · {f.Humidity}%";
+                    days.Children.Clear();
+                    foreach (var day in f.Days.Skip(1).Take(3))
+                    {
+                        var col = new StackPanel { Margin = new Thickness(0, 0, 22, 0) };
+                        col.Children.Add(Sub(day.Date.ToString("ddd", CultureInfo.CurrentUICulture), 11));
+                        col.Children.Add(new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), FontSize = 18, Text = WeatherService.Describe(day.Code).Glyph, Margin = new Thickness(0, 6, 0, 4) });
+                        col.Children.Add(new TextBlock { Text = $"{Math.Round(day.Max):0}° {Math.Round(day.Min):0}°", FontSize = 12.5 });
+                        days.Children.Add(col);
+                    }
+                }
+                if (_live)
+                {
+                    var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(20) };
+                    timer.Tick += async (_, _) => await Load();
+                    Watch(() => { _ = Load(); timer.Start(); }, () => timer.Stop());
+                }
+                else if (!double.IsNaN(_cfg.Latitude)) _ = Load();
+                break;
+            }
+            case WidgetKind.Music:
+            {
+                var cover = new Border { Width = 64, Height = 64, CornerRadius = new CornerRadius(10), Background = new SolidColorBrush(Color.FromArgb(0x30, 255, 255, 255)), Margin = new Thickness(0, 0, 14, 0) };
+                var coverIcon = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Text = "\uE8D6", FontSize = 24, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Foreground = _look.Muted };
+                cover.Child = coverIcon;
+                var title = new TextBlock { FontSize = 15, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, MaxWidth = 180, Text = "Nothing playing" };
+                var artist = Sub("Play something in any app.");
+                artist.TextTrimming = TextTrimming.CharacterEllipsis;
+                artist.MaxWidth = 180;
+                var app = Sub("", 10.5);
+                var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, artist, app } };
+                var top = new StackPanel { Orientation = Orientation.Horizontal, Children = { cover, info } };
+                var bar = Bar(out var fill, 260);
+                Button Ctl(string glyph, Action a, double size = 16)
+                {
+                    var b = new Button
+                    {
+                        Content = new TextBlock { FontFamily = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"), Text = glyph, FontSize = size, Foreground = _look.Fore },
+                        Template = Flat(), Background = Brushes.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(10, 6, 10, 6), Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 6, 0),
+                    };
+                    if (_live) b.Click += (_, _) => a();
+                    return b;
+                }
+                var play = Ctl("\uE768", MediaService.PlayPause, 20);
+                var controls = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(-8, 10, 0, 0), Children = { Ctl("\uE892", MediaService.Previous), play, Ctl("\uE893", MediaService.Next) } };
+                sp.Children.Add(top);
+                if (!Compact) sp.Children.Add(bar);
+                sp.Children.Add(controls);
+                void Show()
+                {
+                    var n = MediaService.Current;
+                    title.Text = n is null || n.Title.Length == 0 ? Loc.T("Nothing playing") : n.Title;
+                    artist.Text = n is null ? Loc.T("Play something in any app.") : n.Artist;
+                    app.Text = n?.App ?? "";
+                    ((TextBlock)play.Content).Text = n is { Playing: true } ? "\uE769" : "\uE768";
+                    if (n?.Cover is { } img) { cover.Child = null; cover.Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }; }
+                    else { cover.Background = new SolidColorBrush(Color.FromArgb(0x30, 255, 255, 255)); cover.Child = coverIcon; }
+                    fill.Width = n is { Duration.TotalSeconds: > 0 } ? 260 * Math.Clamp(n.Position.TotalSeconds / n.Duration.TotalSeconds, 0, 1) : 0;
+                }
+                if (_live)
+                {
+                    var poll = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+                    poll.Tick += (_, _) => { if (MediaService.Current is { Playing: true }) MediaService.Poll(); };
+                    Watch(() => { MediaService.Changed += Show; MediaService.Acquire(); poll.Start(); },
+                          () => { MediaService.Changed -= Show; MediaService.Release(); poll.Stop(); });
+                }
+                break;
+            }
             case WidgetKind.Notes:
             {
                 var box = new TextBox
@@ -492,6 +635,8 @@ public sealed class DesktopWidgetWindow : Window
         MouseLeftButtonDown += (_, e) =>
         {
             if (e.OriginalSource is FrameworkElement fe && fe.TemplatedParent is TextBox || e.OriginalSource is TextBox) return;
+            for (var d = e.OriginalSource as DependencyObject; d is not null; d = d is Visual or System.Windows.Media.Media3D.Visual3D ? VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d))
+                if (d is System.Windows.Controls.Primitives.ButtonBase) return;
             try { DragMove(); } catch { }
             Config.X = Left;
             Config.Y = Top;

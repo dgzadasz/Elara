@@ -25,503 +25,503 @@
   "name": "Español",
   "english": "Spanish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "fr",
   "name": "Français",
   "english": "French",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "de",
   "name": "Deutsch",
   "english": "German",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "it",
   "name": "Italiano",
   "english": "Italian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "nl",
   "name": "Nederlands",
   "english": "Dutch",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "pl",
   "name": "Polski",
   "english": "Polish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ru",
   "name": "Русский",
   "english": "Russian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "uk",
   "name": "Українська",
   "english": "Ukrainian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "tr",
   "name": "Türkçe",
   "english": "Turkish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ar",
   "name": "العربية",
   "english": "Arabic",
   "rtl": true,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "he",
   "name": "עברית",
   "english": "Hebrew",
   "rtl": true,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "fa",
   "name": "فارسی",
   "english": "Persian",
   "rtl": true,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ur",
   "name": "اردو",
   "english": "Urdu",
   "rtl": true,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "hi",
   "name": "हिन्दी",
   "english": "Hindi",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "bn",
   "name": "বাংলা",
   "english": "Bengali",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ja",
   "name": "日本語",
   "english": "Japanese",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ko",
   "name": "한국어",
   "english": "Korean",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "zh-CN",
   "name": "简体中文",
   "english": "Chinese (Simplified)",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "zh-TW",
   "name": "繁體中文",
   "english": "Chinese (Traditional)",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "vi",
   "name": "Tiếng Việt",
   "english": "Vietnamese",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "th",
   "name": "ไทย",
   "english": "Thai",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "id",
   "name": "Bahasa Indonesia",
   "english": "Indonesian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ms",
   "name": "Bahasa Melayu",
   "english": "Malay",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "fil",
   "name": "Filipino",
   "english": "Filipino",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sv",
   "name": "Svenska",
   "english": "Swedish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "nb",
   "name": "Norsk bokmål",
   "english": "Norwegian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "da",
   "name": "Dansk",
   "english": "Danish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "fi",
   "name": "Suomi",
   "english": "Finnish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "is",
   "name": "Íslenska",
   "english": "Icelandic",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "cs",
   "name": "Čeština",
   "english": "Czech",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sk",
   "name": "Slovenčina",
   "english": "Slovak",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "hu",
   "name": "Magyar",
   "english": "Hungarian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ro",
   "name": "Română",
   "english": "Romanian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "bg",
   "name": "Български",
   "english": "Bulgarian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "el",
   "name": "Ελληνικά",
   "english": "Greek",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sr",
   "name": "Српски",
   "english": "Serbian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "hr",
   "name": "Hrvatski",
   "english": "Croatian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sl",
   "name": "Slovenščina",
   "english": "Slovenian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "bs",
   "name": "Bosanski",
   "english": "Bosnian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "mk",
   "name": "Македонски",
   "english": "Macedonian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sq",
   "name": "Shqip",
   "english": "Albanian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "lt",
   "name": "Lietuvių",
   "english": "Lithuanian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "lv",
   "name": "Latviešu",
   "english": "Latvian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "et",
   "name": "Eesti",
   "english": "Estonian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ca",
   "name": "Català",
   "english": "Catalan",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "eu",
   "name": "Euskara",
   "english": "Basque",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "gl",
   "name": "Galego",
   "english": "Galician",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "cy",
   "name": "Cymraeg",
   "english": "Welsh",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ga",
   "name": "Gaeilge",
   "english": "Irish",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "af",
   "name": "Afrikaans",
   "english": "Afrikaans",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "sw",
   "name": "Kiswahili",
   "english": "Swahili",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "am",
   "name": "አማርኛ",
   "english": "Amharic",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "zu",
   "name": "isiZulu",
   "english": "Zulu",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ta",
   "name": "தமிழ்",
   "english": "Tamil",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "te",
   "name": "తెలుగు",
   "english": "Telugu",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "mr",
   "name": "मराठी",
   "english": "Marathi",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "gu",
   "name": "ગુજરાતી",
   "english": "Gujarati",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "kn",
   "name": "ಕನ್ನಡ",
   "english": "Kannada",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ml",
   "name": "മലയാളം",
   "english": "Malayalam",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "pa",
   "name": "ਪੰਜਾਬੀ",
   "english": "Punjabi",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ne",
   "name": "नेपाली",
   "english": "Nepali",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "si",
   "name": "සිංහල",
   "english": "Sinhala",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "km",
   "name": "ខ្មែរ",
   "english": "Khmer",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "lo",
   "name": "ລາວ",
   "english": "Lao",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "my",
   "name": "မြန်မာ",
   "english": "Burmese",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "ka",
   "name": "ქართული",
   "english": "Georgian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "hy",
   "name": "Հայերեն",
   "english": "Armenian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "az",
   "name": "Azərbaycan",
   "english": "Azerbaijani",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "kk",
   "name": "Қазақ",
   "english": "Kazakh",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "uz",
   "name": "Oʻzbek",
   "english": "Uzbek",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "mn",
   "name": "Монгол",
   "english": "Mongolian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  },
  {
   "code": "be",
   "name": "Беларуская",
   "english": "Belarusian",
   "rtl": false,
-  "coverage": 4
+  "coverage": 3
  }
 ]

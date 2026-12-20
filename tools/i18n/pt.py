@@ -901,3 +901,52 @@ PT.update({
     "Open a game": "Abra um jogo", "Your game's frame rate": "O FPS do seu jogo", "{0} · last game": "{0} · último jogo", "Allow FPS in ELARA": "Permita o FPS no ELARA",
     "of {0} GB": "de {0} GB", "GPU Monitor": "Monitor de GPU", "VRAM Monitor": "Monitor de VRAM",
 })
+# Quick Launch, Weather and Music widgets
+PT.update({
+    "Now and the next days, for a city you choose.": "Agora e nos próximos dias, para a cidade que você escolher.",
+    "Whatever is playing: Spotify, your browser, any player.": "O que estiver tocando: Spotify, navegador, qualquer player.",
+    "Your favorite apps, one click away.": "Seus apps favoritos a um clique.",
+    "QUICK LAUNCH": "ACESSO RÁPIDO", "Pick apps in Widget Studio.": "Escolha os apps no Widget Studio.",
+    "WEATHER": "CLIMA", "Choose a city in Widget Studio.": "Escolha uma cidade no Widget Studio.", "Loading…": "Carregando…",
+    "Weather unavailable right now.": "Clima indisponível agora.", "feels like": "sensação de",
+    "Clear": "Céu limpo", "Partly cloudy": "Parcialmente nublado", "Cloudy": "Nublado", "Fog": "Neblina", "Drizzle": "Garoa",
+    "Rain": "Chuva", "Heavy rain": "Chuva forte", "Snow": "Neve", "Thunderstorm": "Tempestade", "Weather": "Clima",
+    "Nothing playing": "Nada tocando", "Play something in any app.": "Toque algo em qualquer app.",
+    "APPS": "APPS", "{0} of 12 chosen. Click to add or remove.": "{0} de 12 escolhidos. Clique para adicionar ou remover.", "Search apps": "Buscar apps",
+    "CITY": "CIDADE", "Type a city and press Search.": "Digite uma cidade e clique em Buscar.", "City": "Cidade", "Searching…": "Buscando…",
+    "No city found.": "Nenhuma cidade encontrada.", "Search failed. Check your connection.": "A busca falhou. Confira sua conexão.", "Search": "Buscar",
+    "Fahrenheit": "Fahrenheit",
+    "Only the city you search for is sent to Open-Meteo, a free weather service. ELARA never uses your location.": "Só a cidade que você busca é enviada ao Open-Meteo, um serviço de clima gratuito. O ELARA nunca usa a sua localização.",
+    "Could not open the app": "Não foi possível abrir o app", "Quick Launch": "Acesso rápido", "Music Player": "Player de música",
+})
+# Animated wallpapers
+PT.update({
+    "Animated": "Animados", "Add video or GIF…": "Adicionar vídeo ou GIF…", "Add animated wallpapers": "Adicionar papéis de parede animados",
+    "Videos and GIFs": "Vídeos e GIFs", "Add a video or a GIF to begin.": "Adicione um vídeo ou um GIF para começar.",
+    "ANIMATED WALLPAPER": "PAPEL DE PAREDE ANIMADO", "Video and GIF wallpapers": "Papéis de parede em vídeo e GIF",
+    "Plays behind your desktop icons. It pauses on its own while a game or any app is fullscreen, so it never costs you FPS.": "Roda atrás dos ícones da área de trabalho. Pausa sozinho quando um jogo ou qualquer app está em tela cheia, então não custa FPS.",
+    "Animated wallpaper on": "Papel de parede animado ligado", "Turn off to go back to your still wallpaper.": "Desligue para voltar ao seu papel de parede normal.",
+    "Pause in fullscreen": "Pausar em tela cheia", "Games, videos and presentations get the whole PC.": "Jogos, vídeos e apresentações ficam com o PC todo.",
+    "Pause on battery": "Pausar na bateria", "Saves battery on laptops.": "Economiza bateria em notebooks.",
+    "Sound": "Som", "Videos play muted unless you turn this on.": "Os vídeos tocam sem som, a menos que você ligue isto.",
+    "Fit": "Ajuste", "Fill crops the edges; Fit shows the whole video.": "Preencher corta as bordas; Ajustar mostra o vídeo inteiro.", "Fill": "Preencher",
+    "MONITORS": "MONITORES", "Same as the others": "Igual aos outros", "Still wallpaper": "Papel de parede normal", "Monitor {0}": "Monitor {0}", "main": "principal",
+    "YOUR ANIMATED WALLPAPERS": "SEUS PAPÉIS DE PAREDE ANIMADOS", "No animated wallpapers yet": "Nenhum papel de parede animado ainda",
+    "Add MP4, WebM, MKV, MOV, WMV or GIF files. They stay where they are; ELARA only remembers where.": "Adicione arquivos MP4, WebM, MKV, MOV, WMV ou GIF. Eles ficam onde estão; o ELARA só lembra onde.",
+    "On your desktop": "Na sua área de trabalho", "In use": "Em uso", "Use": "Usar", "Remove": "Remover",
+    "MP4 and MKV play everywhere. WebM needs the free VP9 Video Extensions from the Microsoft Store, which most Windows 11 PCs already have.": "MP4 e MKV funcionam em qualquer PC. WebM precisa das Extensões de Vídeo VP9 da Microsoft Store, que a maioria dos PCs com Windows 11 já tem.",
+    "No video chosen": "Nenhum vídeo escolhido", "Paused: on battery": "Pausado: na bateria", "Paused while a fullscreen app is open": "Pausado enquanto um app está em tela cheia",
+    "Video and GIF behind the desktop icons": "Vídeo e GIF atrás dos ícones da área de trabalho",
+})
+# Free animated gallery
+PT.update({
+    "FREE GALLERY": "GALERIA GRÁTIS",
+    "Real timelapses and footage from Wikimedia Commons, free to use and credited to who made them. One click downloads and applies.": "Timelapses e vídeos reais do Wikimedia Commons, livres para usar e com crédito a quem fez. Um clique baixa e aplica.",
+    "Forest": "Floresta", "Sky": "Céu", "Aurora": "Aurora", "Night sky": "Céu noturno", "Ocean": "Oceano", "Nature": "Natureza", "Space": "Espaço", "Cities": "Cidades", "Abstract": "Abstrato",
+    "The gallery needs an internet connection.": "A galeria precisa de internet.", "Nothing here right now.": "Nada por aqui agora.",
+    "Downloading…": "Baixando…", "Download and use": "Baixar e usar", "Downloading {0}%": "Baixando {0}%", "Source": "Fonte",
+    "Animated wallpaper applied": "Papel de parede animado aplicado", "Download failed": "O download falhou", "Check your connection.": "Confira sua conexão.",
+    "Import {0} from Wallpaper Engine": "Importar {0} do Wallpaper Engine",
+    "Video wallpapers you subscribed to on Steam. Scene and web wallpapers only run inside Wallpaper Engine.": "Papéis de parede em vídeo que você assinou na Steam. Os do tipo cena e web só rodam dentro do Wallpaper Engine.",
+})
+PT.update({"Preparing video": "Preparando o vídeo", "Could not use this video": "Não foi possível usar este vídeo"})

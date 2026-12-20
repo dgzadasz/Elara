@@ -135,7 +135,7 @@ public partial class MainWindow : Window
                 Motion.Animate(RootScale, ScaleTransform.ScaleYProperty, 1, 480, 0, 0.985);
             }
             Navigate("overview");
-            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); }
+            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); }
             await DeviceService.ScanAsync();
             _poll.Start();
             if (App.CaptureDir is not null) { await CaptureAll(App.CaptureDir); return; }
@@ -426,6 +426,7 @@ public partial class MainWindow : Window
         }
         WidgetHost.CloseAll();
         GameOverlay.Shutdown();
+        Elara.Deskspace.AnimatedWallpaper.Shutdown();
         FrameMonitor.Shutdown();
         base.OnClosing(e);
     }

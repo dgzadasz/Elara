@@ -22,8 +22,41 @@ public partial class App : Application
         string? Arg(string name) { var i = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase)); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
         bool Has(string name) => args.Contains(name, StringComparer.OrdinalIgnoreCase);
 
+        // every ELARA window gets Windows 11's rounded corners (ignored on Windows 10)
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent, new RoutedEventHandler((sender, _) =>
+        {
+            if (sender is Window { AllowsTransparency: false } w)
+            {
+                var hwnd = new System.Windows.Interop.WindowInteropHelper(w).Handle;
+                int round = 2; // DWMWCP_ROUND
+                if (hwnd != IntPtr.Zero) DwmSetWindowAttribute(hwnd, 33, ref round, sizeof(int));
+            }
+        }));
+
         StartMinimized = Has("--minimized");
         CaptureDir = Arg("--capture");
+        if (Arg("--wallpaper-test") is { } wallVideo)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Elara.Deskspace.AnimatedWallpaper.SelfTest(wallVideo, Arg("--out") ?? Path.GetTempPath());
+            return;
+        }
+        if (Arg("--convert-test") is { } convIn)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            var outFile = Arg("--out")!;
+            _ = Task.Run(async () =>
+            {
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                string result;
+                try { await Elara.Deskspace.LiveGallery.ConvertAsync(convIn, outFile); result = $"ok {sw.Elapsed.TotalSeconds:0.0}s {new FileInfo(outFile).Length / 1024} KB"; }
+                catch (Exception ex) { result = "failed: " + ex.Message; }
+                File.WriteAllText(outFile + ".txt", result);
+                Dispatcher.Invoke(() => Shutdown(0));
+            });
+            return;
+        }
+        if (Arg("--widgets-test") is { } widgetsOut) { File.WriteAllText(widgetsOut, Elara.Widgets.LifeServicesTest.Run()); Shutdown(0); return; }
         if (Arg("--frames-test") is { } framesOut) { File.WriteAllText(framesOut, Elara.Core.GameStatsTest.Run()); Shutdown(0); return; }
         ForcedLanguage = Arg("--lang");
 
@@ -173,6 +206,9 @@ public partial class App : Application
         Notifications.Post("ELARA", "Unexpected error", e.Exception.Message);
         e.Handled = true;
     }
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
     protected override void OnExit(ExitEventArgs e)
     {
