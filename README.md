@@ -1,0 +1,133 @@
+<p align="center">
+  <img src="src/Elara/Assets/logo.png" width="88" alt="ELARA">
+</p>
+
+<h1 align="center">ELARA</h1>
+<p align="center"><b>YOUR WINDOWS. YOUR EXPERIENCE.</b></p>
+
+<p align="center">
+  <a href="#português">Português</a> · <a href="#english">English</a>
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/overview.png" alt="ELARA overview" width="920">
+</p>
+
+---
+
+## Português
+
+O ELARA reúne em um só programa a personalização do Windows e o controle dos seus periféricos. Ele tem dois módulos:
+
+- **Deskspace**: temas, papéis de parede, widgets, barra de tarefas e menu Iniciar.
+- **Device Hub**: fones, mouses, teclados, controles, receptores e bateria.
+
+Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não simula dispositivos e não inventa porcentagem de bateria. Quando o Windows não expõe uma informação, o ELARA diz isso claramente.
+
+### Deskspace
+
+| | |
+|---|---|
+| <img src="docs/screenshots/desktop.png" width="440"> | <img src="docs/screenshots/widgets.png" width="440"> |
+| **Desktop Studio**: veja o seu desktop real e experimente um visual antes de aplicar. | **Widget Studio**: 15 widgets, 8 estilos, prévia no seu papel de parede e widgets de verdade na área de trabalho. |
+| <img src="docs/screenshots/wallpapers.png" width="440"> | <img src="docs/screenshots/themes.png" width="440"> |
+| **Wallpaper Studio**: biblioteca em mosaico, favoritos, histórico, busca e importação. | **Temas**: 10 modos de um clique e pontos de restauração. |
+
+- **10 One-Click Modes**: Clean White, Dark Minimal, Purple Future, Cyberpunk, Soft Beige, Productivity, Gaming, Glassmorphism, Monochrome e Ultra Clean.
+- **Barra de tarefas e Iniciar**: alinhamento, pesquisa, Visão de Tarefas, transparência, cor de destaque e layout do Iniciar. Cada mudança aparece numa prévia ao vivo.
+- **Restauração segura**: antes de qualquer mudança, o ELARA salva o estado atual. Você volta ao seu desktop com um clique.
+- **Temas da comunidade**: exporte o seu visual em um arquivo `.elara` ou instale o de outra pessoa. Os pacotes têm só configurações e uma imagem, nunca código.
+
+### Device Hub
+
+| | |
+|---|---|
+| <img src="docs/screenshots/mydevices.png" width="440"> | <img src="docs/screenshots/device.png" width="440"> |
+| **Meus dispositivos**: cada periférico aparece com o nome que ele mesmo informa. | **Página do dispositivo**: bateria, controles do Windows e app oficial do fabricante. |
+
+- Detecta dispositivos USB, HID, Bluetooth, Bluetooth LE, receptores 2.4 GHz e controles XInput.
+- **Bateria**: estados Carregando, Carregado, Conectado, Desconectado, Bateria fraca e Desconhecido. Avisos configuráveis em 50, 30, 20 e 10%.
+- **App do fabricante ou hub leve**: quando a marca do aparelho é reconhecida (Logitech, Razer, Corsair, SteelSeries, HyperX e outras), você escolhe entre baixar o app oficial ou usar só o ELARA.
+- **Hub básico**: aparelhos sem app oficial e sem dados de bateria ou DPI recebem um aviso honesto. Mesmo assim, você tem os atalhos certos do Windows para eles.
+- **Foto do seu aparelho**: escolha um PNG transparente do seu modelo e ele substitui a ilustração padrão.
+
+### Idiomas
+
+O ELARA abre no idioma do Windows e, em **Configurações → Aparência**, você troca para qualquer um de **75 idiomas**. Português e inglês são completos. Os demais traduzem menus, estados e ações comuns e mostram o resto em inglês. Idiomas da direita para a esquerda (árabe, hebraico, persa, urdu) espelham a interface. Você pode corrigir ou adicionar traduções colocando um arquivo `.json` na pasta de idiomas.
+
+### Atualizações
+
+O ELARA consulta os Releases do GitHub e avisa quando há versão nova. Nada é baixado nem instalado sem a sua confirmação, e os downloads vêm só do github.com. Você encontra isso em **Configurações → Atualizações**.
+
+### Compatibilidade
+
+Cada recurso tem um selo: **Disponível**, **Parcial**, **Dependência externa** ou **Não suportado**. O ELARA nunca mostra um controle que não funciona no seu Windows.
+
+- Windows 11 (22H2 ou mais novo): suporte completo.
+- Windows 10 (build 19041 ou mais novo): alguns recursos ficam como *Parcial*.
+
+### Instalação
+
+1. Baixe o arquivo da versão mais recente em **Releases**.
+2. Execute `Elara.exe`. Não precisa de administrador.
+3. Para o modo **portátil**, use o `.zip`: as configurações ficam na pasta `data` ao lado do executável.
+
+### Compilar a partir do código
+
+```powershell
+# requer o .NET SDK 10
+.\build.ps1
+```
+
+O script gera `dist\Elara.exe` (arquivo único, sem precisar instalar o .NET) e `dist\Elara-portable.zip`.
+
+### Licença
+
+© 2026 dgzadasz. Todos os direitos reservados. Este código está publicado só para consulta. Não é permitido copiar, modificar, redistribuir nem usar comercialmente sem autorização por escrito. Veja [LICENSE](LICENSE).
+
+---
+
+## English
+
+ELARA brings Windows customization and peripheral control together in one program. It has two modules:
+
+- **Deskspace**: themes, wallpapers, widgets, taskbar and Start menu.
+- **Device Hub**: headsets, mice, keyboards, controllers, receivers and battery.
+
+Everything ELARA shows is real. It has no dead buttons, no simulated devices and no invented battery percentages. When Windows doesn't expose something, ELARA says so.
+
+### Deskspace
+
+- **Desktop Studio**: your real desktop, rendered live. Try a look before applying it.
+- **Widget Studio**: 15 widgets and 8 styles, previewed on your wallpaper, then placed on the desktop as real widgets.
+- **Wallpaper Studio**: masonry library, favorites, history, search, import and an immersive preview.
+- **10 One-Click Modes**, plus taskbar and Start menu settings with a live preview.
+- **Restore engine**: the current state is saved before every change, so going back takes one click.
+- **Community themes**: `.elara` packages hold settings and one image, never code.
+
+### Device Hub
+
+- Detects USB, HID, Bluetooth, Bluetooth LE, 2.4 GHz receivers and XInput controllers, each named by what the device itself reports.
+- **Battery** with clear states and configurable alerts.
+- **Vendor app or lightweight hub**: when a brand is recognized, you choose between the official app and ELARA alone.
+- **Basic hub**: devices with no official app and no battery or DPI data get an honest notice and the right Windows controls.
+- **Your own device picture**: pick a transparent PNG of your model and it replaces the default illustration.
+
+### Languages
+
+ELARA starts in the Windows display language. You can switch to any of **75 languages** in **Settings → Appearance**. Portuguese and English are complete. The others translate menus, states and common actions and show the rest in English. Right-to-left languages mirror the interface. You can fix or add translations by dropping a `.json` file in the languages folder.
+
+### Updates
+
+ELARA checks GitHub Releases. Nothing is downloaded or installed until you confirm, and downloads come from github.com only.
+
+### Build
+
+```powershell
+# requires the .NET 10 SDK
+.\build.ps1
+```
+
+### License
+
+© 2026 dgzadasz. All rights reserved. The source is published for reference only. Copying, modifying, redistributing or using it commercially requires written permission. See [LICENSE](LICENSE).

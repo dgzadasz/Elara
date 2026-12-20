@@ -1,0 +1,476 @@
+using System.Diagnostics;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Effects;
+using Elara.Core;
+using Elara.DeviceHub;
+using Elara.UI;
+using Microsoft.Win32;
+
+namespace Elara.Pages;
+
+static class DeviceUi
+{
+    /// <summary>Soft spotlight behind a device picture, like a product stage.</summary>
+    public static Grid Stage(DeviceInfo d, double height, int decode)
+    {
+        var g = new Grid { Height = height };
+        g.Children.Add(new Border
+        {
+            Background = new RadialGradientBrush(Color.FromArgb(34, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)) { RadiusX = 0.5, RadiusY = 0.55 },
+        });
+        g.Children.Add(new Image
+        {
+            Source = DeviceArt.For(d, decode), Stretch = Stretch.Uniform, Margin = new Thickness(height * 0.1),
+            Effect = AppSettings.Current.ReduceEffects ? null : new DropShadowEffect { BlurRadius = 30, ShadowDepth = 12, Direction = 270, Opacity = 0.6, Color = Colors.Black },
+        });
+        return g;
+    }
+
+    public static (string Label, string Brush) State(BatteryReading? b, bool connected = true)
+    {
+        if (!connected) return ("Disconnected", "FaintBrush");
+        if (b is null) return ("Unknown", "FaintBrush");
+        if (b.Level == "Wired") return ("Connected", "SoftBrush");
+        if (b.Percent is int p)
+        {
+            if (b.Charging == true) return p >= 100 ? ("Fully charged", "GoodBrush") : ("Charging", "GoodBrush");
+            if (p <= 20) return ("Low battery", "BadBrush");
+            return ("On battery", "SoftBrush");
+        }
+        return b.Level switch
+        {
+            "Full" => ("Fully charged", "GoodBrush"),
+            "Low" or "Empty" => ("Low battery", "BadBrush"),
+            null => ("Unknown", "FaintBrush"),
+            _ => ("On battery", "SoftBrush"),
+        };
+    }
+
+    public static BatteryRing Ring(BatteryReading? b, double size, double thickness, bool connected = true)
+    {
+        var (_, brush) = State(b, connected);
+        var ring = new BatteryRing { Width = size, Height = size, Thickness = thickness, Fill = Ui.Brush(brush == "SoftBrush" ? "TextBrush" : brush) };
+        var level = b?.Percent is int p ? p / 100.0
+                  : b?.Level switch { "Full" => 1.0, "Medium" => 0.6, "Low" => 0.25, "Empty" => 0.05, _ => 0.0 };
+        ring.Indeterminate = b is null || (b.Percent is null && b.Level is null or "Wired");
+        ring.Loaded += (_, _) => ring.AnimateTo(level);
+        return ring;
+    }
+
+    public static void OpenSettings(string uri)
+    {
+        try { Process.Start(new ProcessStartInfo(uri) { UseShellExecute = true }); }
+        catch (Exception ex) { Log.Warn($"could not open {uri}: {ex.Message}"); }
+    }
+}
+
+public sealed class MyDevicesPage : PageBase
+{
+    static string _filter = "All";
+    static readonly (string Label, Func<DeviceInfo, bool> Match)[] Filters =
+    [
+        ("All", _ => true),
+        ("Headsets", d => d.Category == DeviceCategory.Headset),
+        ("Mice", d => d.Category == DeviceCategory.Mouse),
+        ("Keyboards", d => d.Category == DeviceCategory.Keyboard),
+        ("Controllers", d => d.Category == DeviceCategory.Controller),
+        ("Microphones", d => d.Category == DeviceCategory.Microphone),
+        ("Receivers", d => d.Category == DeviceCategory.Receiver),
+        ("Bluetooth", d => d.Connection is ConnectionType.Bluetooth or ConnectionType.BluetoothLE || d.Category == DeviceCategory.BluetoothAdapter),
+        ("Other", d => d.Category is DeviceCategory.Audio or DeviceCategory.Camera or DeviceCategory.UsbDevice),
+    ];
+
+    public MyDevicesPage() : base("DEVICE HUB", "My Devices", "Every peripheral Windows can see, identified by its own name. Select one for everything ELARA knows about it.") => Build();
+
+    protected override void OnShown() => DeviceService.Changed += Rebuild;
+    protected override void OnHidden() => DeviceService.Changed -= Rebuild;
+
+    protected override void Build()
+    {
+        var all = DeviceService.Devices.Where(d => d.Category != DeviceCategory.Other).ToList();
+
+        var bar = new Grid { Margin = new Thickness(0, 0, 0, 30) };
+        bar.ColumnDefinitions.Add(new ColumnDefinition());
+        bar.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        var chips = new WrapPanel();
+        var group = Guid.NewGuid().ToString("N");
+        foreach (var f in Filters)
+        {
+            var count = all.Count(f.Match);
+            if (count == 0 && f.Label != "All") continue;
+            var r = new RadioButton { Content = $"{f.Label}  {count}", Style = Ui.Res<Style>("Segment"), GroupName = group, IsChecked = _filter == f.Label, Margin = new Thickness(0, 0, 4, 6) };
+            var label = f.Label;
+            r.Click += (_, _) => { _filter = label; Rebuild(); };
+            chips.Children.Add(r);
+        }
+        bar.Children.Add(chips);
+        var scan = new Button { Content = DeviceService.Scanning ? "Scanning…" : $"Scanned {DeviceService.LastScan:HH:mm}  ·  Scan again", Style = Ui.Res<Style>("LinkButton"), VerticalAlignment = VerticalAlignment.Center };
+        scan.Click += (_, _) => _ = DeviceService.ScanAsync();
+        Grid.SetColumn(scan, 1);
+        bar.Children.Add(scan);
+        Add(bar);
+
+        var match = Filters.FirstOrDefault(f => f.Label == _filter).Match ?? (_ => true);
+        var list = all.Where(match).ToList();
+        if (list.Count == 0)
+        {
+            Add(Blocks.Empty("\uE772", DeviceService.LastScan is null ? "Looking for devices" : "Nothing here",
+                DeviceService.LastScan is null ? "This takes a second." : "Plug something in. ELARA notices it on its own."));
+            return;
+        }
+
+        var wrap = new WrapPanel { Margin = new Thickness(0, 0, -18, 0) };
+        foreach (var d in list) wrap.Children.Add(Tile(d));
+        Add(wrap);
+    }
+
+    static Border Tile(DeviceInfo d)
+    {
+        var name = Ui.Text(d.Name, "H2");
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.TextWrapping = TextWrapping.NoWrap;
+        var sub = string.Join(" · ", new[] { d.Vendor, d.CategoryLabel }.Where(s => s.Length > 0));
+
+        var foot = new Grid { Margin = new Thickness(0, 16, 0, 0) };
+        foot.Children.Add(Ui.Row(Ui.Dot(d.StatusLabel == "Connected" ? "GoodBrush" : "WarnBrush", 6), Ui.Text(d.ConnectionLabel, "Muted", new Thickness(8, 0, 0, 0))));
+        if (d.Battery is not null)
+        {
+            var bat = Ui.Row(Ui.Text(d.BatteryLabel, "Body", new Thickness(0, 0, 8, 0)), DeviceUi.Ring(d.Battery, 20, 3));
+            bat.HorizontalAlignment = HorizontalAlignment.Right;
+            foot.Children.Add(bat);
+        }
+
+        var body = Ui.Stack(DeviceUi.Stage(d, 170, 520), name.Spaced(new Thickness(0, 6, 0, 0)), Ui.Text(sub, "Muted", new Thickness(0, 3, 0, 0)), foot);
+        var tile = new Border
+        {
+            Width = 262, Margin = new Thickness(0, 0, 18, 18), Padding = new Thickness(20, 16, 20, 18), CornerRadius = new CornerRadius(22),
+            Background = new LinearGradientBrush(Color.FromRgb(21, 21, 24), Color.FromRgb(14, 14, 16), 90),
+            BorderBrush = Ui.Brush("LineBrush"), BorderThickness = new Thickness(1), Child = body,
+        };
+        tile.MouseEnter += (_, _) => tile.BorderBrush = Ui.Brush("Line2Brush");
+        tile.MouseLeave += (_, _) => tile.BorderBrush = Ui.Brush("LineBrush");
+        Motion.Lift(tile, 5);
+        Blocks.OnClick(tile, () => MainWindow.Current?.Navigate("device", d.Key));
+        return tile;
+    }
+}
+
+public sealed class DeviceDetailPage : PageBase
+{
+    readonly string _key;
+
+    public DeviceDetailPage(string key) : base("DEVICE HUB", Find(key)?.Name ?? "Device", "") { _key = key; Build(); }
+
+    static DeviceInfo? Find(string key) => DeviceService.Devices.FirstOrDefault(d => d.Key == key);
+
+    protected override void OnShown() => DeviceService.Changed += Rebuild;
+    protected override void OnHidden() => DeviceService.Changed -= Rebuild;
+
+    protected override void Build()
+    {
+        var d = Find(_key);
+        var back = new Button { Content = "\u2190  My Devices", Style = Ui.Res<Style>("LinkButton"), Margin = new Thickness(0, -20, 0, 24), HorizontalAlignment = HorizontalAlignment.Left };
+        back.Click += (_, _) => MainWindow.Current?.Navigate("mydevices");
+        Add(back);
+
+        if (d is null)
+        {
+            Add(Blocks.Empty("\uE7BA", "This device is not connected", "It was unplugged or turned off. ELARA shows it again as soon as Windows sees it."));
+            return;
+        }
+
+        // hero: picture on a stage, identity and battery beside it
+        var hero = new Grid();
+        hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
+        hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4, GridUnitType.Star) });
+        hero.Children.Add(DeviceUi.Stage(d, 330, 900));
+
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(36, 0, 0, 0) };
+        info.Children.Add(Ui.Text(string.Join(" · ", new[] { d.Vendor, d.CategoryLabel }.Where(s => s.Length > 0)).ToUpperInvariant(), "Label"));
+        info.Children.Add(Ui.Text(d.IdLabel.Length > 0 ? d.IdLabel : d.ConnectionLabel, "Muted", new Thickness(0, 8, 0, 0)));
+        var status = Ui.Row(Ui.Dot(d.StatusLabel == "Connected" ? "GoodBrush" : "WarnBrush", 8), Ui.Text($"{d.StatusLabel} · {d.ConnectionLabel}", "Body", new Thickness(10, 0, 0, 0)));
+        status.Margin = new Thickness(0, 18, 0, 26);
+        info.Children.Add(status);
+
+        var (state, stateBrush) = DeviceUi.State(d.Battery);
+        var ringBox = new Grid { Width = 128, Height = 128, HorizontalAlignment = HorizontalAlignment.Left };
+        ringBox.Children.Add(DeviceUi.Ring(d.Battery, 128, 6));
+        var center = Ui.Stack(Ui.Text(d.Battery?.Label ?? "—", "Value"));
+        ((TextBlock)center.Children[0]).HorizontalAlignment = HorizontalAlignment.Center;
+        center.VerticalAlignment = VerticalAlignment.Center;
+        ringBox.Children.Add(center);
+        var batteryBlock = Ui.Row(ringBox, Ui.Stack(
+            Ui.Text("BATTERY", "Label"),
+            Ui.Text(state, "H1", new Thickness(0, 6, 0, 0)).Tint(stateBrush),
+            Ui.Text(d.Battery is null ? "Not reported to Windows" : $"{d.Battery.Source} · {d.Battery.Time:HH:mm}", "Muted", new Thickness(0, 4, 0, 0))).Spaced(new Thickness(24, 0, 0, 0)));
+        ((FrameworkElement)batteryBlock.Children[1]).VerticalAlignment = VerticalAlignment.Center;
+        info.Children.Add(batteryBlock);
+        Grid.SetColumn(info, 1);
+        hero.Children.Add(info);
+        Add(hero);
+
+        Add(Blocks.Divider(36, 8));
+
+        // companion software or the basic-hub notice
+        var sw = d.Software;
+        bool light = sw is not null && AppSettings.Current.LightweightVendors.Contains(sw.Vendor);
+        if (sw is not null && !light)
+        {
+            Section("COMPANION APP");
+            Add(Ui.Text($"Recognized as {sw.Vendor}. {sw.App} is the official app for advanced settings like DPI, lighting, macros or EQ on supported models.", "Body"));
+            var get = Ui.Primary($"Get {sw.App}", async () =>
+            {
+                if (MainWindow.Current is { } w && await w.ConfirmAsync($"Open {sw.Vendor}'s download page?",
+                        $"Your browser opens {new Uri(sw.Url).Host}. ELARA does not download or install anything itself.", "Open page"))
+                    DeviceUi.OpenSettings(sw.Url);
+            });
+            var keep = Ui.Ghost("Keep using ELARA only", () =>
+            {
+                AppSettings.Current.LightweightVendors.Add(sw.Vendor);
+                AppSettings.Current.Save();
+                Rebuild();
+            });
+            Add(Ui.Row(get, keep.Spaced(new Thickness(10, 0, 0, 0))).Spaced(new Thickness(0, 16, 0, 0)));
+        }
+        else
+        {
+            bool basic = d.Battery is null;
+            Section(basic ? "BASIC HUB" : "LIGHTWEIGHT MODE");
+            var note = light
+                ? $"You chose to manage this {sw!.Vendor} device with ELARA only. Settings that need {sw.App} are not available here."
+                : basic
+                    ? "This device doesn't report battery, DPI or lighting to Windows, and no official companion app is known for it. ELARA shows what Windows knows and the controls Windows offers."
+                    : "No official companion app is known for this device. Battery comes straight from Windows.";
+            var warn = Ui.Row(Ui.Icon("\uE946", 15, "WarnBrush"), Ui.Text(note, "Body", new Thickness(12, 0, 0, 0)));
+            ((TextBlock)warn.Children[1]).MaxWidth = 760;
+            Add(warn);
+            if (light)
+            {
+                var undo = new Button { Content = $"Show {sw!.App} again", Style = Ui.Res<Style>("LinkButton"), Margin = new Thickness(27, 10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left };
+                undo.Click += (_, _) => { AppSettings.Current.LightweightVendors.Remove(sw.Vendor); AppSettings.Current.Save(); Rebuild(); };
+                Add(undo);
+            }
+        }
+
+        // real controls Windows offers for this kind of device
+        Section("WINDOWS CONTROLS");
+        var shortcuts = new List<(string, string, string)>();
+        if (d.Category is DeviceCategory.Headset or DeviceCategory.Audio or DeviceCategory.Microphone || d.Capabilities.Contains("Audio output") || d.Capabilities.Contains("Microphone"))
+        {
+            shortcuts.Add(("Volume and output", "Pick this device for sound and set its volume.", "ms-settings:sound"));
+            if (d.Capabilities.Contains("Microphone") || d.Category == DeviceCategory.Microphone)
+                shortcuts.Add(("Microphone", "Input level and default microphone.", "ms-settings:sound"));
+        }
+        if (d.Category == DeviceCategory.Mouse) shortcuts.Add(("Pointer speed and buttons", "Primary button, scrolling and pointer speed.", "ms-settings:mousetouchpad"));
+        if (d.Category == DeviceCategory.Keyboard) shortcuts.Add(("Typing and layout", "Repeat rate, layouts and shortcuts.", "ms-settings:typing"));
+        if (d.Category == DeviceCategory.Controller) shortcuts.Add(("Game controller test", "Buttons and axes, calibrated by Windows.", "joy.cpl"));
+        if (d.Category == DeviceCategory.Camera) shortcuts.Add(("Camera", "Brightness, contrast and default camera.", "ms-settings:camera"));
+        if (d.Connection is ConnectionType.Bluetooth or ConnectionType.BluetoothLE) shortcuts.Add(("Bluetooth", "Pair, rename or remove this device.", "ms-settings:bluetooth"));
+        shortcuts.Add(("All devices", "Windows' own device list.", "ms-settings:connecteddevices"));
+        for (int i = 0; i < shortcuts.Count; i++)
+        {
+            var (t, desc, uri) = shortcuts[i];
+            var open = new Button { Content = "Open  \u2197", Style = Ui.Res<Style>("LinkButton") };
+            open.Click += (_, _) => DeviceUi.OpenSettings(uri);
+            Add(Ui.Setting(t, desc, open, divider: i < shortcuts.Count - 1));
+        }
+
+        var vendorOnly = d.Category switch
+        {
+            DeviceCategory.Mouse => new[] { "DPI", "Polling rate", "Button mapping", "Macros", "Onboard profiles" },
+            DeviceCategory.Keyboard => new[] { "Lighting", "Key remapping", "Macros", "Onboard profiles" },
+            DeviceCategory.Headset => new[] { "Equalizer", "Sidetone", "Audio profiles", "Charging state" },
+            DeviceCategory.Controller => new[] { "Deadzones", "Trigger response", "Button profiles" },
+            _ => [],
+        };
+        if (vendorOnly.Length > 0)
+        {
+            Section("NOT AVAILABLE WITHOUT A VENDOR PROTOCOL");
+            var chips = new WrapPanel();
+            foreach (var f in vendorOnly) chips.Children.Add(Ui.Pill(f, "FaintBrush", "#0FFFFFFF").Spaced(new Thickness(0, 0, 8, 8)));
+            Add(chips);
+            Add(Ui.Text("These settings live inside the device's firmware. ELARA only talks to devices through documented protocols and never sends unknown commands, so they stay off until an adapter exists for this model.", "Muted", new Thickness(0, 6, 0, 0)));
+        }
+
+        Section("PICTURE");
+        var choose = Ui.Ghost("Choose image…", () =>
+        {
+            var dlg = new OpenFileDialog { Title = $"Picture for {d.Name}", Filter = "Transparent PNG|*.png|Images|*.png;*.jpg;*.jpeg;*.webp" };
+            if (dlg.ShowDialog() != true) return;
+            DeviceArt.SetCustom(d, dlg.FileName);
+            Rebuild();
+        });
+        var pictureRow = Ui.Row(choose);
+        if (DeviceArt.HasCustom(d))
+            pictureRow.Children.Add(new Button { Content = "Use ELARA's illustration", Style = Ui.Res<Style>("LinkButton"), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }
+                .Tap(() => { DeviceArt.Reset(d); Rebuild(); }));
+        Add(Ui.Setting("Device picture", "Use a PNG with a transparent background for the best look. It applies to every device of this model.", pictureRow, divider: false));
+
+        Section("TECHNICAL");
+        void Fact(string label, string value, bool last = false) { if (value.Length > 0) Add(Ui.Setting(label, value, null, divider: !last)); }
+        Fact("Identity", d.IdLabel);
+        Fact("Interfaces", string.Join(", ", d.Interfaces.Distinct()));
+        Fact("Capabilities", d.CapabilityLabel);
+        Fact("Adapter", light || sw is null ? "Generic (Windows only)" : $"Generic · {sw.App} available");
+        var copy = new Button { Content = "Copy", Style = Ui.Res<Style>("LinkButton"), IsEnabled = d.InstanceId.Length > 0 };
+        copy.Click += (_, _) => { Clipboard.SetText(d.InstanceId); Notifications.Post("Device Hub", "Copied", "Instance id is on the clipboard"); };
+        Add(Ui.Setting("Instance id", d.InstanceId, copy, divider: false));
+    }
+}
+
+public sealed class BatteryPage : PageBase
+{
+    public BatteryPage() : base("DEVICE HUB", "Battery", "Every battery in one place. When a device doesn't report it, ELARA says so instead of guessing.") => Build();
+
+    protected override void OnShown() => DeviceService.Changed += Rebuild;
+    protected override void OnHidden() => DeviceService.Changed -= Rebuild;
+
+    protected override void Build()
+    {
+        var present = DeviceService.Devices.Where(d => d.Battery is not null).ToList();
+        var presentKeys = present.Select(d => d.Key).ToHashSet();
+        var gone = BatteryMonitor.LastKnown.Where(kv => !presentKeys.Contains(kv.Key)).Select(kv => kv.Value).ToList();
+        var sys = BatteryMonitor.SystemBattery();
+
+        var wrap = new WrapPanel { Margin = new Thickness(0, 0, -40, 0) };
+        if (sys is not null) wrap.Children.Add(Gauge("This PC", "Windows power status", sys, true, null));
+        foreach (var d in present) wrap.Children.Add(Gauge(d.Name, d.ConnectionLabel, d.Battery!, true, d.Key));
+        foreach (var (d, r) in gone) wrap.Children.Add(Gauge(d.Name, "Last seen " + r.Time.ToString("HH:mm"), r, false, null));
+        if (wrap.Children.Count == 0)
+            Add(Blocks.Empty("\uE83F", "No batteries to show", "None of the connected devices report battery to Windows right now."));
+        else Add(wrap);
+
+        var silent = DeviceService.Devices.Where(d => d.Battery is null && d.Category is DeviceCategory.Headset or DeviceCategory.Mouse or DeviceCategory.Keyboard or DeviceCategory.Controller).ToList();
+        if (silent.Count > 0)
+        {
+            Section("WITHOUT BATTERY DATA");
+            for (int i = 0; i < silent.Count; i++)
+            {
+                var why = silent[i].Connection switch
+                {
+                    ConnectionType.Wireless24 => "2.4 GHz receivers use vendor protocols.",
+                    ConnectionType.Usb => "Wired, or the device keeps battery to its own software.",
+                    ConnectionType.Bluetooth or ConnectionType.BluetoothLE => "The device doesn't report battery to Windows.",
+                    _ => "Not exposed to Windows.",
+                };
+                Add(Ui.Setting(silent[i].Name, why, null, divider: i < silent.Count - 1));
+            }
+        }
+
+        Section("ALERTS");
+        Add(Ui.Setting("Battery notifications", "Notify once when a device drops below a threshold.",
+            Ui.Switch(AppSettings.Current.BatteryNotifications, v => { AppSettings.Current.BatteryNotifications = v; AppSettings.Current.Save(); })));
+        var row = new WrapPanel { Margin = new Thickness(0, 14, 0, 0) };
+        foreach (var t in new[] { 50, 30, 20, 10 })
+        {
+            var on = AppSettings.Current.BatteryThresholds.Contains(t);
+            var chip = new System.Windows.Controls.Primitives.ToggleButton { IsChecked = on, Margin = new Thickness(0, 0, 8, 0), Cursor = System.Windows.Input.Cursors.Hand };
+            chip.Template = ChipTemplate();
+            chip.Content = $"{t}%";
+            chip.Click += (_, _) =>
+            {
+                var list = AppSettings.Current.BatteryThresholds;
+                if (chip.IsChecked == true && !list.Contains(t)) list.Add(t);
+                if (chip.IsChecked != true) list.Remove(t);
+                AppSettings.Current.Save();
+            };
+            row.Children.Add(chip);
+        }
+        Add(row);
+    }
+
+    static ControlTemplate ChipTemplate()
+    {
+        var t = new ControlTemplate(typeof(System.Windows.Controls.Primitives.ToggleButton));
+        var b = new FrameworkElementFactory(typeof(Border), "b");
+        b.SetValue(Border.CornerRadiusProperty, new CornerRadius(16));
+        b.SetValue(Border.PaddingProperty, new Thickness(16, 7, 16, 7));
+        b.SetValue(Border.BackgroundProperty, new SolidColorBrush(Color.FromArgb(18, 255, 255, 255)));
+        var cp = new FrameworkElementFactory(typeof(ContentPresenter));
+        b.AppendChild(cp);
+        t.VisualTree = b;
+        var on = new Trigger { Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = true };
+        on.Setters.Add(new Setter(Border.BackgroundProperty, new SolidColorBrush(Color.FromRgb(244, 244, 245)), "b"));
+        on.Setters.Add(new Setter(Control.ForegroundProperty, new SolidColorBrush(Color.FromRgb(10, 10, 11))));
+        t.Triggers.Add(on);
+        var off = new Trigger { Property = System.Windows.Controls.Primitives.ToggleButton.IsCheckedProperty, Value = false };
+        off.Setters.Add(new Setter(Control.ForegroundProperty, new SolidColorBrush(Color.FromRgb(142, 142, 150))));
+        t.Triggers.Add(off);
+        return t;
+    }
+
+    static StackPanel Gauge(string name, string sub, BatteryReading b, bool connected, string? key)
+    {
+        var (state, brush) = DeviceUi.State(b, connected);
+        var box = new Grid { Width = 168, Height = 168 };
+        box.Children.Add(DeviceUi.Ring(connected ? b : null, 168, 7, connected));
+        var center = Ui.Stack(Ui.Text(connected ? b.Label : "—", "PageTitle"), Ui.Text(state, "Muted", new Thickness(0, 2, 0, 0)).Tint(brush));
+        foreach (UIElement c in center.Children) ((TextBlock)c).HorizontalAlignment = HorizontalAlignment.Center;
+        center.VerticalAlignment = VerticalAlignment.Center;
+        box.Children.Add(center);
+
+        var footer = sub;
+        if (key is not null)
+        {
+            var est = BatteryMonitor.Estimate(key);
+            if (est is TimeSpan e) footer += $" · about {(int)e.TotalHours}h {e.Minutes}m left";
+        }
+        var title = Ui.Text(name, "Body", new Thickness(0, 18, 0, 0));
+        title.TextAlignment = TextAlignment.Center;
+        title.MaxWidth = 200;
+        title.TextTrimming = TextTrimming.CharacterEllipsis;
+        title.TextWrapping = TextWrapping.NoWrap;
+        var f = Ui.Text(footer, "Muted", new Thickness(0, 3, 0, 0));
+        f.TextAlignment = TextAlignment.Center;
+        var sp = Ui.Stack(box, title, f);
+        sp.Width = 210;
+        sp.Margin = new Thickness(0, 0, 40, 40);
+        sp.Opacity = connected ? 1 : 0.55;
+        return sp;
+    }
+}
+
+public sealed class DeviceSettingsPage : PageBase
+{
+    public DeviceSettingsPage() : base("DEVICE HUB", "Device Settings", "How ELARA watches your peripherals.") => Build();
+
+    protected override void Build()
+    {
+        var s = AppSettings.Current;
+        Section("DETECTION");
+        Add(Ui.Setting("Device notifications", "New, disconnected and reconnected peripherals.",
+            Ui.Switch(s.DeviceNotifications, v => { s.DeviceNotifications = v; s.Save(); })));
+        var minutes = new[] { 1, 3, 5, 10 };
+        Add(Ui.Setting("Battery refresh", "Plug and unplug are instant. This sets how often battery levels are re-read.",
+            Ui.Segments(minutes.Select(m => $"{m} min").ToArray(), Math.Max(0, Array.IndexOf(minutes, s.ScanMinutes)), i =>
+            {
+                s.ScanMinutes = minutes[i];
+                s.Save();
+                MainWindow.Current?.SetScanInterval(minutes[i]);
+            })));
+        Add(Ui.Setting("Companion apps", s.LightweightVendors.Count == 0 ? "ELARA suggests official apps for recognized brands." : $"Hidden for: {string.Join(", ", s.LightweightVendors)}",
+            s.LightweightVendors.Count == 0 ? null : new Button { Content = "Show all again", Style = Ui.Res<Style>("LinkButton") }.Tap(() => { s.LightweightVendors.Clear(); s.Save(); Rebuild(); }), divider: false));
+
+        Section("WHAT ELARA CAN READ");
+        var rows = new (string, string, Support)[]
+        {
+            ("USB, HID, Bluetooth, Bluetooth LE", "Windows PnP enumeration, VID/PID and the name the device reports.", Support.Available),
+            ("Bluetooth battery", "When the device reports it to Windows.", Support.Partial),
+            ("Xbox compatible controllers", "Battery level through XInput.", Support.Available),
+            ("2.4 GHz receivers", "Detected and named. Battery needs vendor adapters.", Support.Partial),
+            ("DPI, polling rate, lighting, macros, EQ", "Firmware features. Vendor adapters or the official app.", Support.External),
+        };
+        for (int i = 0; i < rows.Length; i++) Add(Ui.Setting(rows[i].Item1, rows[i].Item2, Ui.Badge(rows[i].Item3), divider: i < rows.Length - 1));
+    }
+}
+
+public static class TextExtensions
+{
+    public static TextBlock Tint(this TextBlock t, string brushKey)
+    {
+        t.Foreground = Ui.Brush(brushKey);
+        return t;
+    }
+}

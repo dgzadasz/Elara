@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+publish/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+*.log
+__pycache__/
+data/
+portable.txt
