@@ -6,13 +6,20 @@
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $dist = Join-Path $root 'dist'
-$out  = Join-Path $env:TEMP 'elara-publish'
+$work = Join-Path $env:TEMP 'elara-build'
+$src  = Join-Path $work 'src'
+$out  = Join-Path $work 'out'
 
 if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
-if (Test-Path $out)  { Remove-Item $out -Recurse -Force }
-New-Item -ItemType Directory -Force $dist | Out-Null
+if (Test-Path $work) { cmd /c "rd /s /q `"$work`"" }
+New-Item -ItemType Directory -Force $dist, $src | Out-Null
 
-dotnet publish (Join-Path $root 'src\Elara\Elara.csproj') -c Release -r win-x64 --self-contained true `
+# publish from a short, clean copy: deep folders break the 260 character path limit
+# and stale build output can make the SDK bundle the wrong launcher
+robocopy (Join-Path $root 'src\Elara') $src /E /XD bin obj /NFL /NDL /NJH /NJS | Out-Null
+if ($LASTEXITCODE -ge 8) { throw 'copying the source failed' }
+
+dotnet publish (Join-Path $src 'Elara.csproj') -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
     -p:DebugType=none -o $out
 if ($LASTEXITCODE -ne 0) { throw 'publish failed' }
