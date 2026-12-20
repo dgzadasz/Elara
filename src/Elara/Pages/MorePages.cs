@@ -252,18 +252,109 @@ public sealed class AppearanceSettingsPage : PageBase
 
 public sealed class IntegrationsPage : PageBase
 {
-    public IntegrationsPage() : base("SETTINGS", "Integrations", "Tools that can do what Windows doesn't expose. ELARA detects them and points to them, it never installs them silently.") => Build();
+    static readonly HashSet<string> Busy = [];
+    static string _status = "";
+
+    public IntegrationsPage() : base("SETTINGS", "Integrations", "Tools that do what Windows doesn't expose. Install, open or remove them from here, or let ELARA handle the same job itself.") => Build();
 
     protected override void Build()
     {
         var list = Integrations.Detect();
-        for (int i = 0; i < list.Count; i++)
+        if (!Integrations.WingetAvailable)
+            Add(Ui.Row(Ui.Icon("\uE946", 14, "WarnBrush"), Ui.Text("winget (App Installer) is not on this PC, so installs open the publisher's page instead. Get App Installer from the Microsoft Store to install with one click.", "Body", new Thickness(12, 0, 0, 0))).Spaced(new Thickness(0, 0, 0, 18)));
+
+        var group = new StackPanel();
+        for (int i = 0; i < list.Count; i++) group.Children.Add(Row(list[i], i < list.Count - 1));
+        Add(new Border { Style = Ui.Res<Style>("Group"), Child = group });
+        if (_status.Length > 0) Add(Ui.Text(_status, "Muted", new Thickness(2, 16, 0, 0)));
+        Add(Ui.Text("Installs come from each publisher's official package through winget, Windows' own package manager, and only after you confirm. Windows may ask for permission. These are third-party programs: ELARA does not change what they do.", "Muted", new Thickness(2, 16, 0, 0)));
+    }
+
+    Grid Row(Integration it, bool divider)
+    {
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var state = Busy.Contains(it.Name) ? Ui.Pill("Working…", "InfoBrush", "#149DB4FF")
+                  : it.Installed ? Ui.Pill("Installed", "GoodBrush", "#1486E3AE") : Ui.Pill("Not installed", "FaintBrush", "#0FFFFFFF");
+        state.Margin = new Thickness(10, 0, 0, 0);
+        var left = Ui.Stack(Ui.Row(Ui.Text(it.Name, "Body"), state), Ui.Text($"{it.Purpose} · {it.Publisher}", "Muted", new Thickness(0, 3, 0, 0)));
+        var elara = new Button { Content = $"Use ELARA instead: {it.ElaraLabel}  \u2192", Style = Ui.Res<Style>("LinkButton"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
+        if (it.Installed) elara.Content = $"Configure with ELARA: {it.ElaraLabel}  \u2192";
+        elara.Click += (_, _) => MainWindow.Current?.Navigate(it.ElaraRoute);
+        left.Children.Add(elara);
+        left.Margin = new Thickness(0, 16, 24, 16);
+        g.Children.Add(left);
+
+        var actions = Ui.Row();
+        actions.VerticalAlignment = VerticalAlignment.Center;
+        bool busy = Busy.Contains(it.Name);
+        if (it.Installed)
         {
-            var it = list[i];
-            var state = it.Installed ? Ui.Pill("Installed", "GoodBrush", "#1486E3AE") : Ui.Pill("Not installed", "FaintBrush", "#0FFFFFFF");
-            Add(Ui.Setting(it.Name, it.Purpose, state, divider: i < list.Count - 1));
+            if (it.Launcher is not null) actions.Children.Add(Ui.Primary("Open", () => Integrations.Open(it)));
+            var remove = Ui.Ghost("Uninstall", () => _ = Uninstall(it));
+            remove.IsEnabled = !busy;
+            actions.Children.Add(remove.Spaced(new Thickness(10, 0, 0, 0)));
         }
-        Add(Ui.Text("Detection reads the Windows list of installed apps. Nothing is changed.", "Muted", new Thickness(0, 20, 0, 0)));
+        else
+        {
+            var install = it.WingetId is not null && Integrations.WingetAvailable
+                ? Ui.Primary("Install", () => _ = Install(it))
+                : Ui.Ghost(it.StoreUrl is not null ? "Get on Steam  \u2197" : "Get it  \u2197", () => Integrations.OpenStore(it));
+            install.IsEnabled = !busy;
+            actions.Children.Add(install);
+        }
+        Grid.SetColumn(actions, 1);
+        g.Children.Add(actions);
+
+        if (divider)
+        {
+            var line = new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x0E, 255, 255, 255)), VerticalAlignment = VerticalAlignment.Bottom };
+            Grid.SetColumnSpan(line, 2);
+            g.Children.Add(line);
+        }
+        return g;
+    }
+
+    async Task Install(Integration it)
+    {
+        if (MainWindow.Current is not { } w) return;
+        if (!await w.ConfirmAsync($"Install {it.Name}?",
+                $"{it.Name} by {it.Publisher} is installed from its official package with winget. It is a separate program with its own settings and uninstaller. Windows may ask for permission.", "Install")) return;
+        await Run(it, "Installing", async () => await Integrations.InstallAsync(it), "installed");
+    }
+
+    async Task Uninstall(Integration it)
+    {
+        if (MainWindow.Current is not { } w) return;
+        if (!await w.ConfirmAsync($"Uninstall {it.Name}?", $"{it.Name} is removed with its own uninstaller. Its settings may be removed too. ELARA's own settings are not affected.", "Uninstall")) return;
+        await Run(it, "Removing", async () => await Integrations.UninstallAsync(it), "removed");
+    }
+
+    async Task Run(Integration it, string verb, Func<Task<int>> work, string done)
+    {
+        Busy.Add(it.Name);
+        _status = $"{verb} {it.Name}…";
+        Rebuild();
+        try
+        {
+            var code = await work();
+            var now = Integrations.Detect().First(x => x.Name == it.Name);
+            bool ok = done == "installed" ? now.Installed : !now.Installed;
+            _status = ok ? $"{it.Name} was {done}." : $"{it.Name} was not {done} (code {code}). Details are in the log.";
+            Notifications.Post("Integrations", ok ? $"{it.Name} {done}" : $"{it.Name} not {done}", _status);
+        }
+        catch (Exception ex)
+        {
+            _status = ex.Message;
+            Log.Error($"integration {it.Name} failed", ex);
+        }
+        finally
+        {
+            Busy.Remove(it.Name);
+            Rebuild();
+        }
     }
 }
 
