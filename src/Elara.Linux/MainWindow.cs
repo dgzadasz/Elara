@@ -220,14 +220,14 @@ public sealed class MainWindow : ElaraWindow
 
         var status = Ui.Stack(
             Ui.Row(new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(4), Background = Ui.Brush("GoodBrush") }, Ui.Text(DesktopEnv.Name, "small", new Thickness(10, 0, 0, 0))),
-            Ui.Raw($"v{AppInfo.V} · Linux · {DesktopEnv.Session}", "small", new Thickness(17, 4, 0, 0)));
-        status.Margin = new Thickness(18, 0, 0, 22);
-        status.VerticalAlignment = VerticalAlignment.Bottom;
+            Ui.Raw($"v{AppInfo.V} · Linux" + (DesktopEnv.Session is "x11" or "wayland" ? $" · {DesktopEnv.Session}" : ""), "small", new Thickness(17, 4, 0, 0)));
+        status.Margin = new Thickness(36, 14, 0, 22);
+        var foot = new Border { Child = status, Background = Ui.Brush("BgBrush"), BorderBrush = Ui.Hex("#141417"), BorderThickness = new Thickness(0, 1, 0, 0) };
 
         var grid = new Grid { RowDefinitions = new RowDefinitions("*,Auto"), Background = Ui.Brush("BgBrush") };
-        grid.Children.Add(new ScrollViewer { Content = col });
-        Grid.SetRow(status, 1);
-        grid.Children.Add(status);
+        grid.Children.Add(new ScrollViewer { Content = col, VerticalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Hidden, ClipToBounds = true });
+        Grid.SetRow(foot, 1);
+        grid.Children.Add(foot);
         var border = new Border { Child = grid, BorderBrush = Ui.Hex("#141417"), BorderThickness = new Thickness(0, 0, 1, 0) };
         return border;
     }

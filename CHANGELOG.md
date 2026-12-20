@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+**ELARA para Linux**
+
+- O mesmo ELARA, agora também no Linux, no mesmo repositório e com o mesmo visual.
+- Deskspace: papéis de parede (coleção com crédito, sua biblioteca, favoritos e histórico), dez temas com papel de parede combinando, modo escuro, cor de destaque, animações, luz noturna, botões das janelas, dock do Ubuntu/Dash to Dock, relógio da barra superior e apps fixados. Tudo que muda é registrado e pode ser restaurado.
+- Device Hub: periféricos USB (sysfs), Bluetooth (BlueZ) e baterias (UPower), com as mesmas ilustrações e imagens próprias; bateria do notebook com saúde e modo de energia; ajustes de mouse, touchpad e teclado.
+- Widgets de relógio, sistema e bateria.
+- Integrações pelo Flathub: Extension Manager, Refine, Hidamari, Piper, EasyEffects, Mission Center e Login Manager Settings (instalar, abrir, desinstalar).
+- Instalador por usuário, sem root (`install.sh` ou `elara --setup`), com desfazer em caso de erro, atualização com backup e desinstalação normal ou completa.
+- AppImage e `.tar.gz`, testados automaticamente no Ubuntu a cada versão.
+- Funciona melhor no GNOME; no KDE, Xfce, Cinnamon e MATE define papel de parede e modo escuro.
+
+**Linux edition**
+
+- Same ELARA on Linux: Deskspace, Device Hub, widgets, Flathub integrations, per-user installer, updates and uninstall. AppImage and tarball, tested on Ubuntu by CI.
+
 ## 0.2.0
 
 **Instalador, desinstalador e novo visual**

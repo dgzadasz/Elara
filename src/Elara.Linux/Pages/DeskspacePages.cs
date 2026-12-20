@@ -80,7 +80,7 @@ public sealed class DesktopPage : PageBase
                 var name = DesktopEnv.Accents[i];
                 var dot = new Button { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Padding = new Thickness(0), Background = Ui.Hex(DesktopEnv.AccentHex[i]),
                     BorderBrush = Ui.Brush("TextBrush"), BorderThickness = new Thickness(name == current ? 2 : 0) };
-                ToolTip.SetTip(dot, name);
+                ToolTip.SetTip(dot, L.T(name));
                 dot.Click += (_, _) => { DesktopEnv.SetString(I, "accent-color", name); Rebuild(); };
                 swatches.Children.Add(dot);
             }
@@ -170,7 +170,7 @@ public sealed class ThemesPage : PageBase
 
         var active = Settings.Current.ActiveTheme == _selected.Id;
         var side = Ui.Stack(Ui.Text(active ? "ACTIVE" : "PREVIEW", "label"), Ui.Text(_selected.Name, "h2", new Thickness(0, 8, 0, 0)), Ui.Text(_selected.Tagline, "muted", new Thickness(0, 6, 0, 18)));
-        foreach (var c in new[] { _selected.Dark ? "Dark style" : "Light style", L.F("Accent: {0}", _selected.Accent), _selected.Animations ? "Animations on" : "Animations off", "Matching wallpaper" })
+        foreach (var c in new[] { _selected.Dark ? "Dark style" : "Light style", L.F("Accent: {0}", L.T(_selected.Accent)), _selected.Animations ? "Animations on" : "Animations off", "Matching wallpaper" })
             side.Children.Add(Ui.Row(Ui.Icon(Ic.Check, 12, "MutedBrush"), Ui.Text(c, "body", new Thickness(10, 0, 0, 0))).Also(r => r.Margin = new Thickness(0, 0, 0, 9)));
         var apply = Ui.Primary(active ? "Re-apply" : "Apply theme", () => { Apply(_selected); Rebuild(); });
         apply.Margin = new Thickness(0, 16, 0, 0);
@@ -186,10 +186,10 @@ public sealed class ThemesPage : PageBase
         var wrap = new WrapPanel();
         foreach (var t in All)
         {
-            var tile = new Button { Width = 200, Padding = new Thickness(0), Margin = new Thickness(0, 0, 14, 14) };
+            var tile = new Button { Width = 200, Padding = new Thickness(0), Margin = new Thickness(0, 0, 14, 14), VerticalAlignment = VerticalAlignment.Top };
             tile.Classes.Add("flat");
             tile.Content = Ui.Stack(
-                new Border { Height = 112, CornerRadius = new CornerRadius(16), Background = Art(t), BorderBrush = Ui.Brush("TextBrush"), BorderThickness = new Thickness(t.Id == _selected.Id ? 2 : 0) },
+                new Border { Height = 112, CornerRadius = new CornerRadius(16), Background = Art(t), BorderBrush = t.Id == _selected.Id ? Ui.Brush("TextBrush") : Brushes.Transparent, BorderThickness = new Thickness(2) },
                 Ui.Text(t.Name, "body", new Thickness(4, 10, 0, 2)), Ui.Text(t.Tagline, "small", new Thickness(4, 0, 0, 8)));
             tile.Click += (_, _) => { _selected = t; Rebuild(); };
             wrap.Children.Add(tile);

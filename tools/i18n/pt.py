@@ -785,3 +785,4 @@ PT.update({
     "Charging": "Carregando", "Discharging": "Descarregando", "Full": "Cheia", "Not charging": "Sem carregar", "Unknown": "Desconhecido",
     "Bluetooth": "Bluetooth", "USB": "USB", "2.4 GHz wireless": "Sem fio 2.4 GHz",
 })
+PT.update({"blue": "azul", "teal": "verde-azulado", "green": "verde", "yellow": "amarelo", "orange": "laranja", "red": "vermelho", "pink": "rosa", "purple": "roxo", "slate": "ardósia"})
