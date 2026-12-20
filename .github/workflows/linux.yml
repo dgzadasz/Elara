@@ -1,0 +1,75 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth libice6 libsm6 libfontconfig1 fonts-noto-core \
+            dbus-x11 libglib2.0-bin gsettings-desktop-schemas dconf-gsettings-backend dconf-cli upower bluez xdg-user-dirs
+
+      - name: Package
+        run: |
+          VERSION=$(grep -oP '(?<=<Version>)[^<]+' src/Elara.Linux/Elara.Linux.csproj)
+          tools/linux/package.sh "$VERSION"
+          cp build-linux/out/elara elara-current
+
+      - name: Build a newer copy to test updates
+        run: |
+          dotnet publish src/Elara.Linux/Elara.Linux.csproj -c Release -r linux-x64 --self-contained true \
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=0.3.1 -o newer
+          chmod +x newer/elara
+
+      - name: Install, update, rollback and uninstall tests
+        run: tools/linux/test.sh elara-current newer/elara
+
+      - name: Self-test in a GNOME settings session
+        run: XDG_CURRENT_DESKTOP=GNOME dbus-run-session -- ./elara-current --selftest
+
+      - name: AppImage runs
+        run: APPIMAGE_EXTRACT_AND_RUN=1 dist-linux/ELARA-x86_64.AppImage --version
+
+      - name: Screenshots
+        run: |
+          export XDG_CURRENT_DESKTOP=GNOME
+          run() { dbus-run-session -- xvfb-run -a -s "-screen 0 1600x1000x24" "$@"; }
+          run ./elara-current --capture shots/en
+          run ./elara-current --capture shots/pt --lang pt-BR
+          run ./elara-current --setup --capture shots/pt --lang pt-BR
+          run ./elara-current --uninstall --capture shots/pt --lang pt-BR
+          ls -R shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-screenshots
+          path: shots
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: dist-linux
+
+      - name: Attach to the release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3 4 5 6 7 8 9 10; do gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 && break; sleep 30; done
+          gh release upload "$GITHUB_REF_NAME" dist-linux/* --clobber

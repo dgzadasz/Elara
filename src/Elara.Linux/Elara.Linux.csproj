@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>elara</AssemblyName>
+    <RootNamespace>Elara</RootNamespace>
+    <Product>ELARA</Product>
+    <Company>dgzadasz</Company>
+    <Copyright>Copyright (c) 2026 dgzadasz. All rights reserved.</Copyright>
+    <Version>0.3.0</Version>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\lucide.ttf" />
+    <!-- shared with the Windows edition -->
+    <EmbeddedResource Include="..\Elara\Assets\logo.png" LogicalName="Assets/logo.png" />
+    <EmbeddedResource Include="..\Elara\Assets\devices\*.png" LogicalName="Assets/devices/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Elara\Languages\*.json" LogicalName="Languages/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\Elara\Wallpapers\catalog.json" LogicalName="Wallpapers/catalog.json" />
+    <EmbeddedResource Include="..\Elara\DeviceHub\models.json" LogicalName="DeviceHub/models.json" />
+  </ItemGroup>
+
+</Project>

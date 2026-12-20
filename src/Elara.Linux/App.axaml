@@ -1,0 +1,128 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Elara.App"
+             RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <SolidColorBrush x:Key="BgBrush" Color="#0A0A0B"/>
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#111113"/>
+    <SolidColorBrush x:Key="Surface2Brush" Color="#18181B"/>
+    <SolidColorBrush x:Key="HoverBrush" Color="#16161A"/>
+    <SolidColorBrush x:Key="LineBrush" Color="#1E1E23"/>
+    <SolidColorBrush x:Key="Line2Brush" Color="#2A2A30"/>
+    <SolidColorBrush x:Key="TextBrush" Color="#F4F4F5"/>
+    <SolidColorBrush x:Key="SoftBrush" Color="#C4C4CA"/>
+    <SolidColorBrush x:Key="MutedBrush" Color="#8E8E96"/>
+    <SolidColorBrush x:Key="FaintBrush" Color="#55555D"/>
+    <SolidColorBrush x:Key="GoodBrush" Color="#86E3AE"/>
+    <SolidColorBrush x:Key="WarnBrush" Color="#F2C46D"/>
+    <SolidColorBrush x:Key="BadBrush" Color="#F08585"/>
+    <SolidColorBrush x:Key="InfoBrush" Color="#A9B8F5"/>
+    <LinearGradientBrush x:Key="SurfaceFill" StartPoint="0%,0%" EndPoint="0%,100%">
+      <GradientStop Color="#141417" Offset="0"/>
+      <GradientStop Color="#101012" Offset="1"/>
+    </LinearGradientBrush>
+    <FontFamily x:Key="IconFont">avares://elara/Assets/lucide.ttf#lucide</FontFamily>
+    <!-- toggle switch colors in the monochrome look -->
+    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#F4F4F5"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#D4D4D8"/>
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#0A0A0B"/>
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#0A0A0B"/>
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#0A0A0B"/>
+    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#1E1E23"/>
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#3A3A42"/>
+    <Color x:Key="SystemAccentColor">#F4F4F5</Color>
+  </Application.Resources>
+
+  <Application.Styles>
+    <FluentTheme/>
+
+    <Style Selector="TextBlock.body, TextBlock.title, TextBlock.h2, TextBlock.h3, TextBlock.muted, TextBlock.small, TextBlock.label">
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style Selector="TextBlock.title"><Setter Property="FontSize" Value="40"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LetterSpacing" Value="-0.6"/></Style>
+    <Style Selector="TextBlock.h2"><Setter Property="FontSize" Value="24"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.h3"><Setter Property="FontSize" Value="17"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="TextBlock.body"><Setter Property="FontSize" Value="14.5"/></Style>
+    <Style Selector="TextBlock.muted"><Setter Property="FontSize" Value="14"/><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/><Setter Property="LineHeight" Value="21"/></Style>
+    <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="12.5"/><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/></Style>
+    <Style Selector="TextBlock.label"><Setter Property="FontSize" Value="11.5"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="LetterSpacing" Value="1.1"/><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/></Style>
+    <Style Selector="TextBlock.icon"><Setter Property="FontFamily" Value="{StaticResource IconFont}"/><Setter Property="TextWrapping" Value="NoWrap"/></Style>
+
+    <Style Selector="Border.surface">
+      <Setter Property="Background" Value="{StaticResource SurfaceFill}"/>
+      <Setter Property="CornerRadius" Value="24"/>
+      <Setter Property="BorderBrush" Value="#16FFFFFF"/>
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+      <Setter Property="Padding" Value="28"/>
+    </Style>
+    <Style Selector="Border.group">
+      <Setter Property="Background" Value="{StaticResource SurfaceFill}"/>
+      <Setter Property="CornerRadius" Value="22"/>
+      <Setter Property="BorderBrush" Value="#12FFFFFF"/>
+      <Setter Property="BorderThickness" Value="0,1,0,0"/>
+      <Setter Property="Padding" Value="22,4"/>
+    </Style>
+
+    <!-- buttons -->
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="Padding" Value="18,9"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="RenderTransform" Value="none"/>
+      <Setter Property="Transitions">
+        <Transitions>
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.12"/>
+          <BrushTransition Property="Background" Duration="0:0:0.15"/>
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button:pressed"><Setter Property="RenderTransform" Value="scale(0.965)"/></Style>
+    <Style Selector="Button.primary"><Setter Property="Background" Value="#F4F4F5"/><Setter Property="Foreground" Value="#0A0A0B"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#0A0A0B"/></Style>
+    <Style Selector="Button.primary:disabled /template/ ContentPresenter"><Setter Property="Background" Value="#2A2A30"/><Setter Property="Foreground" Value="#6E6E76"/></Style>
+    <Style Selector="Button.ghost"><Setter Property="Background" Value="#1A1A1E"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/><Setter Property="BorderThickness" Value="0"/></Style>
+    <Style Selector="Button.ghost:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#24242A"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+    <Style Selector="Button.danger"><Setter Property="Background" Value="#F08585"/><Setter Property="Foreground" Value="#0A0A0B"/><Setter Property="FontWeight" Value="SemiBold"/></Style>
+    <Style Selector="Button.danger:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#F59A9A"/><Setter Property="Foreground" Value="#0A0A0B"/></Style>
+    <Style Selector="Button.link"><Setter Property="Background" Value="Transparent"/><Setter Property="Padding" Value="0"/><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/></Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+    <Style Selector="Button.flat"><Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="14"/><Setter Property="Padding" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/></Style>
+    <Style Selector="Button.flat:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="{StaticResource HoverBrush}"/></Style>
+    <Style Selector="Button.chrome"><Setter Property="Background" Value="Transparent"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="12,6"/><Setter Property="Foreground" Value="{StaticResource MutedBrush}"/></Style>
+    <Style Selector="Button.chrome:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#1C1C20"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+
+    <!-- pill chips and segments -->
+    <Style Selector="ToggleButton.chip">
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Background" Value="#16161A"/>
+      <Setter Property="Foreground" Value="{StaticResource SoftBrush}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+    </Style>
+    <Style Selector="ToggleButton.chip:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#202025"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+    <Style Selector="ToggleButton.chip:checked /template/ ContentPresenter"><Setter Property="Background" Value="#F4F4F5"/><Setter Property="Foreground" Value="#0A0A0B"/></Style>
+
+    <!-- sidebar -->
+    <Style Selector="ToggleButton.nav">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="Padding" Value="14,9"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Left"/>
+      <Setter Property="Foreground" Value="{StaticResource SoftBrush}"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="14.5"/>
+    </Style>
+    <Style Selector="ToggleButton.nav:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="#141417"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+    <Style Selector="ToggleButton.nav:checked /template/ ContentPresenter"><Setter Property="Background" Value="#1A1A1E"/><Setter Property="Foreground" Value="{StaticResource TextBrush}"/></Style>
+
+    <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="14"/><Setter Property="MinWidth" Value="200"/><Setter Property="Background" Value="#1A1A1E"/><Setter Property="BorderThickness" Value="0"/></Style>
+    <Style Selector="Slider"><Setter Property="Foreground" Value="#F4F4F5"/></Style>
+    <Style Selector="ProgressBar"><Setter Property="Foreground" Value="#F4F4F5"/><Setter Property="Background" Value="#1E1E23"/><Setter Property="CornerRadius" Value="3"/><Setter Property="Height" Value="6"/></Style>
+    <Style Selector="ScrollViewer"><Setter Property="AllowAutoHide" Value="True"/></Style>
+  </Application.Styles>
+</Application>

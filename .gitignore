@@ -11,3 +11,5 @@ publish/
 __pycache__/
 data/
 portable.txt
+build-linux/
+dist-linux/

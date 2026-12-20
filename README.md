@@ -89,6 +89,15 @@ O instalador grava um inventário (`elara-install.json`) e o desinstalador remov
 
 Os papéis de parede da coleção vêm do **Wikimedia Commons**, com licenças livres. O autor, a licença e o link da fonte aparecem junto de cada imagem. Os periféricos aparecem com as ilustrações do ELARA, e você pode trocar pela imagem que quiser.
 
+### Linux
+
+O ELARA também roda no Linux, com o mesmo visual e os mesmos módulos, adaptados ao sistema: papéis de parede, temas, dock, barra superior e apps fixados (GNOME), Meus dispositivos e Bateria (USB pelo sysfs, Bluetooth pelo BlueZ, baterias pelo UPower), ajustes de mouse, touchpad e teclado, widgets, 75 idiomas e atualização pelo GitHub. As integrações usam apps do Flathub (Extension Manager, Refine, Hidamari, Piper, EasyEffects e outros).
+
+- **AppImage:** baixe `ELARA-x86_64.AppImage` em [Releases](https://github.com/dgzadasz/Elara/releases), dê permissão de execução e abra.
+- **Instalação:** baixe `elara-linux-x64.tar.gz`, extraia e rode `./install.sh`. Instala só para o seu usuário, sem root, com entrada no menu, comando `elara` e desinstalação normal ou completa.
+
+Funciona melhor no GNOME (Ubuntu, Fedora, Debian, Pop!_OS). No KDE, Xfce, Cinnamon e MATE o ELARA define papel de parede e modo escuro e mostra o que não está disponível.
+
 ### Compilar a partir do código
 
 ```powershell
@@ -96,7 +105,7 @@ Os papéis de parede da coleção vêm do **Wikimedia Commons**, com licenças l
 .\build.ps1
 ```
 
-O script gera `dist\Elara.exe` (arquivo único, sem precisar instalar o .NET) e `dist\Elara-portable.zip`.
+O script gera `dist\ELARA-Setup.exe` e `dist\Elara-portable.zip`. A versão Linux é gerada com `tools/linux/package.sh` (num Linux com o .NET SDK 10) e é compilada e testada automaticamente no GitHub Actions.
 
 ### Licença
 
@@ -145,6 +154,15 @@ Run `ELARA-Setup.exe` from **Releases** and pick the folder, scope (just you or 
 ### Image credits
 
 Collection wallpapers come from **Wikimedia Commons** under free licenses; author, license and source are shown with every picture. Devices use ELARA's own illustrations, and you can swap in any picture you like.
+
+### Linux
+
+ELARA also runs on Linux with the same look and modules, adapted to the system: wallpapers, themes, dock, top bar and pinned apps (GNOME), My Devices and Battery (USB via sysfs, Bluetooth via BlueZ, batteries via UPower), mouse/touchpad/keyboard settings, widgets, 75 languages and GitHub updates. Integrations install Flathub apps.
+
+- **AppImage:** download `ELARA-x86_64.AppImage` from [Releases](https://github.com/dgzadasz/Elara/releases), make it executable and run it.
+- **Install:** download `elara-linux-x64.tar.gz`, extract it and run `./install.sh` (per user, no root; normal or complete uninstall).
+
+Best on GNOME (Ubuntu, Fedora, Debian, Pop!_OS). On KDE, Xfce, Cinnamon and MATE, ELARA sets the wallpaper and dark mode and marks what isn't available.
 
 ### Build
 
