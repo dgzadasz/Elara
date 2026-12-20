@@ -201,6 +201,7 @@ public sealed class UninstallWindow : SetupShell
 
     public UninstallWindow() : base(L.T("Uninstall"), Steps.Select(L.T).ToArray())
     {
+        Closed += (_, _) => Program.CleanUpHandOff();
         Choose();
         Opened += async (_, _) =>
         {

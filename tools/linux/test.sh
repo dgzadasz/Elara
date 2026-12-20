@@ -50,6 +50,8 @@ check "complete uninstall exits 0" "[ $code -eq 0 ]"
 check "settings removed" "[ ! -e $XDG_CONFIG_HOME/elara ]"
 check "ELARA data removed" "[ ! -e $XDG_DATA_HOME/elara/wallpapers ]"
 check "a file ELARA didn't create is kept" "[ -f $XDG_DATA_HOME/elara/my-notes.txt ]"
+sleep 5
+check "temporary uninstaller copy cleaned up" "[ -z \"\$(ls -d \${TMPDIR:-/tmp}/elara-uninstall-* 2>/dev/null)\" ]"
 check "nothing of the program left" "[ ! -e $OPT ] || [ -z \"\$(ls -A $OPT)\" ]"
 
 echo

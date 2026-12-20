@@ -26,12 +26,44 @@ public static class Program
         CaptureDir = Arg("--capture");
         if (Has("--setup") || Has("--uninstall") || Has("--update")) Log.Folder = Path.Combine(Path.GetTempPath(), "elara-setup");
 
+        if (HandOff() is { } code) return code;
         if (Has("--silent")) return RunSilent();
         if (Has("--selftest")) return SelfTest.Run();
 
         AppDomain.CurrentDomain.UnhandledException += (_, e) => Log.Error("unhandled", e.ExceptionObject as Exception);
         TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error("task", e.Exception); e.SetObserved(); };
         return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    /// <summary>
+    /// A single-file program reads parts of itself from disk while it runs, so the uninstaller can't
+    /// delete the copy it runs from. It continues from a temporary copy, which removes itself at the end.
+    /// </summary>
+    static int? HandOff()
+    {
+        if (!Has("--uninstall") || Has("--handoff") || !OperatingSystem.IsLinux()) return null;
+        if (!Path.GetFullPath(Paths.Exe).StartsWith(Setup.Dir + "/")) return null;
+        var dir = Paths.Dir(Path.Combine(Path.GetTempPath(), "elara-uninstall-" + Guid.NewGuid().ToString("N")[..8]));
+        var copy = Path.Combine(dir, "elara");
+        File.Copy(Paths.Exe, copy);
+        File.SetUnixFileMode(copy, (UnixFileMode)0b111_101_101);
+        var psi = new System.Diagnostics.ProcessStartInfo(copy) { UseShellExecute = false };
+        foreach (var a in Args) psi.ArgumentList.Add(a);
+        psi.ArgumentList.Add("--handoff");
+        psi.Environment.Remove("APPIMAGE");
+        using var p = System.Diagnostics.Process.Start(psi)!;
+        if (!Has("--silent")) return 0;
+        p.WaitForExit();
+        return p.ExitCode;
+    }
+
+    /// <summary>The temporary uninstaller copy deletes its folder shortly after it exits.</summary>
+    public static void CleanUpHandOff()
+    {
+        if (!Has("--handoff")) return;
+        var dir = Path.GetDirectoryName(Environment.ProcessPath ?? "");
+        if (dir is null || !Path.GetFileName(dir).StartsWith("elara-uninstall-")) return;
+        Sh.Start("sh", "-c", $"sleep 3; rm -rf '{dir}'");
     }
 
     const string Help = """
@@ -68,6 +100,7 @@ public static class Program
             {
                 var mode = Arg("--mode") == "complete" ? UninstallMode.Complete : UninstallMode.Normal;
                 foreach (var line in Setup.Uninstall(mode, Has("--restore"))) Console.WriteLine(line);
+                CleanUpHandOff();
                 return 0;
             }
             if (Arg("--update") is { } file)
