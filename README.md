@@ -51,6 +51,11 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 - **Hub básico**: aparelhos sem app oficial e sem dados de bateria ou DPI recebem um aviso honesto. Mesmo assim, você tem os atalhos certos do Windows para eles.
 - **Foto do seu aparelho**: escolha um PNG transparente do seu modelo e ele substitui a ilustração padrão.
 
+### Desempenho
+
+- **Otimização:** usa o [WinUtil do Chris Titus Tech](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`). Você escolhe os ajustes ou uma predefinição (Mínimo, Padrão, Avançado, Gamer) e o ELARA roda o WinUtil com essa seleção, como administrador e com ponto de restauração antes.
+- **FPS e Jogos:** perfil gamer em um clique, Modo de Jogo, gravação em segundo plano, otimizações para jogos em janela, aceleração do mouse e plano de energia. Tudo pode ser restaurado.
+
 ### Idiomas
 
 O ELARA abre no idioma do Windows e, em **Configurações → Aparência**, você troca para qualquer um de **75 idiomas**. Português e inglês são completos. Os demais traduzem menus, estados e ações comuns e mostram o resto em inglês. Idiomas da direita para a esquerda (árabe, hebraico, persa, urdu) espelham a interface. Você pode corrigir ou adicionar traduções colocando um arquivo `.json` na pasta de idiomas.
@@ -138,6 +143,11 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 - **Vendor app or lightweight hub**: when a brand is recognized, you choose between the official app and ELARA alone.
 - **Basic hub**: devices with no official app and no battery or DPI data get an honest notice and the right Windows controls.
 - **Your own device picture**: pick a transparent PNG of your model and it replaces the default illustration.
+
+### Performance
+
+- **Optimization:** runs [Chris Titus Tech's WinUtil](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`) with the tweaks or preset (Minimal, Standard, Advanced, Gaming) you pick, as administrator, with a restore point first.
+- **FPS & Games:** one-click gaming profile, Game Mode, background recording, windowed game optimizations, mouse acceleration and power plan. Everything can be restored.
 
 ### Languages
 

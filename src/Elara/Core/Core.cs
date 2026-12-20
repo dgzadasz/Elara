@@ -89,6 +89,12 @@ public sealed class AppSettings
     public List<string> FavoriteWallpapers { get; set; } = [];
     public List<string> WallpaperHistory { get; set; } = [];
 
+    // performance
+    public List<string> WinUtilSelection { get; set; } = [];
+    public bool WinUtilRestorePoint { get; set; } = true;
+    public DateTime? WinUtilLastRun { get; set; }
+    public int? WinUtilLastCode { get; set; }
+
     // updates
     public string UpdateRepo { get; set; } = "dgzadasz/Elara";
     public bool AutoCheckUpdates { get; set; } = true;

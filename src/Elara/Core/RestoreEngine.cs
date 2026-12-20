@@ -21,6 +21,7 @@ public sealed class Snapshot
     public List<RegEntry> Entries { get; set; } = [];
     public string? Wallpaper { get; set; }
     public bool? DesktopIcons { get; set; }
+    public string? PowerPlan { get; set; }
 
     public string CreatedLabel => Created.ToString("dd/MM/yyyy HH:mm");
 }
@@ -47,6 +48,14 @@ public static class RestoreEngine
         (RegPaths.Search, "SearchboxTaskbarMode"),
         (RegPaths.Desktop, "WallpaperStyle"),
         (RegPaths.Desktop, "TileWallpaper"),
+        // FPS & Games
+        (Performance.GameBar, "AutoGameModeEnabled"),
+        (Performance.GameConfig, "GameDVR_Enabled"),
+        (Performance.GameDvr, "AppCaptureEnabled"),
+        (Performance.Mouse, "MouseSpeed"),
+        (Performance.Mouse, "MouseThreshold1"),
+        (Performance.Mouse, "MouseThreshold2"),
+        (Performance.GpuPrefs, "DirectXUserGlobalSettings"),
     ];
 
     static string? _sessionSnapshot;
@@ -66,6 +75,7 @@ public static class RestoreEngine
             Reason = reason,
             Wallpaper = WinTweaks.GetWallpaper(),
             DesktopIcons = WinTweaks.DesktopIconsVisible(),
+            PowerPlan = PowerPlans.ActiveId(),
         };
 
         foreach (var (path, name) in Managed)
@@ -140,6 +150,9 @@ public static class RestoreEngine
             WinTweaks.SetWallpaperRaw(snap.Wallpaper);
         if (snap.DesktopIcons is bool icons)
             WinTweaks.SetDesktopIcons(icons);
+
+        if (snap.PowerPlan is { } plan && plan != PowerPlans.ActiveId()) PowerPlans.SetActive(plan);
+        Performance.ApplyMouse();
 
         WinTweaks.Broadcast();
         Notifications.Post("Deskspace", "Previous state restored", snap.Reason);

@@ -10,7 +10,7 @@
     <AssemblyName>Elara</AssemblyName>
     <RootNamespace>Elara</RootNamespace>
     <Product>ELARA</Product>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <Copyright>Copyright (c) 2026 dgzadasz. All rights reserved.</Copyright>
     <ApplicationIcon>Assets\elara.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>

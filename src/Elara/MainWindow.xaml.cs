@@ -39,6 +39,11 @@ public partial class MainWindow : Window
             new("battery", "Battery", _ => new BatteryPage()),
             new("devicesettings", "Device Settings", _ => new DeviceSettingsPage()),
         ]),
+        new("Performance", "\uEC4A",
+        [
+            new("optimization", "Optimization", _ => new OptimizationPage()),
+            new("fps", "FPS & Games", _ => new FpsPage()),
+        ]),
         new("Community", "\uE716",
         [
             new("community-themes", "Themes", _ => new CommunityThemesPage()),

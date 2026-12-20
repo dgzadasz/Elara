@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+**Desempenho (Windows)**
+
+- Nova aba **Otimização** com o WinUtil do Chris Titus Tech (`irm https://christitus.com/win`): escolha os ajustes (essenciais e avançados) ou uma predefinição (Mínimo, Padrão, Avançado, Gamer) e o ELARA roda o WinUtil com exatamente essa seleção, como administrador, com ponto de restauração antes. Também abre o WinUtil completo.
+- Nova aba **FPS e Jogos**: perfil gamer em um clique, Modo de Jogo, gravação em segundo plano, otimizações para jogos em janela, aceleração do mouse, plano de energia (incluindo Desempenho Máximo), agendamento de GPU e contador de FPS. Tudo é salvo antes e pode ser restaurado.
+
+**Performance (Windows)**
+
+- New Optimization tab that runs Chris Titus Tech's WinUtil with the tweaks you pick, and a new FPS & Games tab with a one-click gaming profile and restorable game settings.
+
 ## 0.3.0
 
 **ELARA para Linux**
