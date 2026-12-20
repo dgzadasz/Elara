@@ -34,7 +34,7 @@ jobs:
       - name: Build a newer copy to test updates
         run: |
           dotnet publish src/Elara.Linux/Elara.Linux.csproj -c Release -r linux-x64 --self-contained true \
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=0.3.1 -o newer
+            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=9.9.9 -o newer
           chmod +x newer/elara
 
       - name: Install, update, rollback and uninstall tests

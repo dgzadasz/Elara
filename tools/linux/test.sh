@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Real install / update / rollback / uninstall tests of the Linux build, in a throwaway HOME.
-# usage: tools/linux/test.sh <elara 0.3.0> <elara 0.3.1>
+# usage: tools/linux/test.sh <current elara> <newer elara>
 set -uo pipefail
 NEW_OLD="$(readlink -f "$1")"; NEWER="$(readlink -f "$2")"
+OLD_V=$("$NEW_OLD" --version | awk '{print $2}'); NEW_V=$("$NEWER" --version | awk '{print $2}')
+echo "testing $OLD_V -> $NEW_V"
 export HOME="$(mktemp -d)"; export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share" XDG_CACHE_HOME="$HOME/.cache"
 mkdir -p "$HOME/Desktop"
 FAIL=0
@@ -19,7 +21,7 @@ check "failed install is rolled back" "[ ! -e $OPT/elara ] && [ ! -e $OPT/elara-
 "$NEW_OLD" --setup --silent --autostart; code=$?
 check "install exits 0" "[ $code -eq 0 ]"
 check "program installed" "[ -x $OPT/elara ]"
-check "launcher in ~/.local/bin" "[ -L $HOME/.local/bin/elara ] && $HOME/.local/bin/elara --version | grep -q 'ELARA 0.3.0'"
+check "launcher in ~/.local/bin" "[ -L $HOME/.local/bin/elara ] && $HOME/.local/bin/elara --version | grep -q 'ELARA $OLD_V'"
 check "menu entry" "grep -q 'Name=ELARA' $XDG_DATA_HOME/applications/elara.desktop"
 check "icon" "[ -s $XDG_DATA_HOME/icons/hicolor/256x256/apps/elara.png ]"
 check "desktop shortcut" "[ -f $HOME/Desktop/elara.desktop ]"
@@ -29,12 +31,12 @@ echo '{"Language":"pt-BR"}' > "$XDG_CONFIG_HOME/elara/settings.json"
 
 "$NEWER" --setup --silent; code=$?
 check "update exits 0" "[ $code -eq 0 ]"
-check "updated to 0.3.1" "$OPT/elara --version | grep -q 'ELARA 0.3.1'"
-check "backup of 0.3.0 kept" "[ -x $OPT/backup/elara-0.3.0 ]"
+check "updated to $NEW_V" "$OPT/elara --version | grep -q 'ELARA $NEW_V'"
+check "backup of $OLD_V kept" "[ -x $OPT/backup/elara-$OLD_V ]"
 check "settings kept by the update" "grep -q pt-BR $XDG_CONFIG_HOME/elara/settings.json"
 
 "$NEW_OLD" --setup --silent >/dev/null 2>&1; code=$?
-check "older version refuses to replace newer" "[ $code -ne 0 ] && $OPT/elara --version | grep -q 0.3.1"
+check "older version refuses to replace newer" "[ $code -ne 0 ] && $OPT/elara --version | grep -q $NEW_V"
 
 "$OPT/elara" --uninstall --silent --mode normal >/dev/null; code=$?
 check "normal uninstall exits 0" "[ $code -eq 0 ]"
