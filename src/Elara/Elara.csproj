@@ -10,7 +10,7 @@
     <AssemblyName>Elara</AssemblyName>
     <RootNamespace>Elara</RootNamespace>
     <Product>ELARA</Product>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Copyright>Copyright (c) 2026 dgzadasz. All rights reserved.</Copyright>
     <ApplicationIcon>Assets\elara.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -25,6 +25,8 @@
     <Resource Include="Assets\elara.ico" />
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\devices\*.png" />
+    <Resource Include="Wallpapers\catalog.json" />
+    <Resource Include="DeviceHub\models.json" />
     <Resource Include="Languages\*.json" />
   </ItemGroup>
 

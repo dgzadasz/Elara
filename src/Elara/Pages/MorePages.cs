@@ -131,8 +131,24 @@ public sealed class GeneralSettingsPage : PageBase
         Add(Ui.Setting("Battery notifications", "Thresholds live on the Battery page.",
             Ui.Switch(s.BatteryNotifications, v => { s.BatteryNotifications = v; s.Save(); }), divider: false));
 
+        Section("INSTALLATION");
+        var installed = Elara.Setup.SetupEngine.Detect();
+        if (installed is not null)
+        {
+            Add(Ui.Setting($"Installed · version {installed.Version.ToString(3)}", installed.Directory, Open("Open folder", installed.Directory)));
+            var remove = new Button { Content = "Uninstall…", Style = Ui.Res<Style>("LinkButton") };
+            remove.Click += (_, _) =>
+            {
+                try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(installed.ExePath, "--uninstall") { UseShellExecute = true }); }
+                catch (Exception ex) { Notifications.Post("ELARA", "Could not start the uninstaller", ex.Message); }
+            };
+            Add(Ui.Setting("Uninstall ELARA", "Choose between a normal uninstall that keeps your settings and a complete one that removes everything ELARA created.", remove, divider: false));
+        }
+        else
+            Add(Ui.Setting(AppPaths.IsPortable ? "Portable copy" : "Not installed", "This copy runs without being installed. Run ELARA-Setup.exe to install it with shortcuts, updates and a clean uninstaller.", null, divider: false));
+
         Section("DATA");
-        Add(Ui.Setting(AppPaths.IsPortable ? "Portable mode" : "Installed mode", AppPaths.Root, Open("Open folder", AppPaths.Root)));
+        Add(Ui.Setting("Your data", AppPaths.Root, Open("Open folder", AppPaths.Root)));
         Add(Ui.Setting("Backups", "Restore points are plain JSON files.", Open("Open", AppPaths.Backups)));
         Add(Ui.Setting("Logs", "One file per day. Attach it when reporting a bug.", Open("Open", AppPaths.Logs), divider: false));
 

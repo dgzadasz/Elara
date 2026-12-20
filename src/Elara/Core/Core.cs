@@ -42,6 +42,9 @@ public static class Log
 {
     static readonly object Gate = new();
 
+    /// <summary>Setup, update and uninstall log here instead of the data folder (which an uninstall removes).</summary>
+    public static string? Folder { get; set; }
+
     public static void Info(string msg) => Write("INFO", msg);
     public static void Warn(string msg) => Write("WARN", msg);
     public static void Error(string msg, Exception? ex = null) => Write("ERROR", ex is null ? msg : $"{msg} :: {ex}");
@@ -52,7 +55,9 @@ public static class Log
         {
             lock (Gate)
             {
-                var file = Path.Combine(AppPaths.Logs, $"elara-{DateTime.Now:yyyy-MM-dd}.log");
+                var dir = Folder ?? AppPaths.Logs;
+                Directory.CreateDirectory(dir);
+                var file = Path.Combine(dir, $"elara-{DateTime.Now:yyyy-MM-dd}.log");
                 File.AppendAllText(file, $"{DateTime.Now:HH:mm:ss.fff} [{level}] {msg}{Environment.NewLine}");
             }
         }

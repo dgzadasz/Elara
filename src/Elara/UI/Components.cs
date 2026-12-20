@@ -415,6 +415,48 @@ public static class Blocks
         }
     }
 
+    /// <summary>
+    /// Picture that is fetched first (download or cache). A soft breathing surface shows while it loads;
+    /// if it cannot be fetched a quiet icon is shown instead of anything invented.
+    /// </summary>
+    public static Border RemotePicture(Func<Task<string?>> fetch, int decodeWidth, double height, double radius = 16, string failGlyph = "\uEB9F")
+    {
+        var b = new Border
+        {
+            Height = height, CornerRadius = new CornerRadius(radius), ClipToBounds = true,
+            Background = new SolidColorBrush(Color.FromRgb(20, 20, 23)),
+        };
+        var shimmer = new Border { Background = new SolidColorBrush(Color.FromRgb(28, 28, 32)), Opacity = 0.0 };
+        if (Motion.Enabled)
+            shimmer.BeginAnimation(UIElement.OpacityProperty, new System.Windows.Media.Animation.DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(900))
+            { AutoReverse = true, RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever, EasingFunction = Motion.InOut });
+        var img = new Border { Opacity = 0 };
+        var holder = new Grid();
+        holder.Children.Add(shimmer);
+        holder.Children.Add(img);
+        b.Child = holder;
+        _ = Fill();
+        return b;
+
+        async Task Fill()
+        {
+            string? path = null;
+            try { path = await fetch(); } catch { }
+            var bmp = path is null ? null : await ImageCache.LoadAsync(path, decodeWidth);
+            shimmer.BeginAnimation(UIElement.OpacityProperty, null);
+            shimmer.Opacity = 0;
+            if (bmp is null)
+            {
+                var icon = Ui.Icon(failGlyph, 20, "FaintBrush");
+                icon.HorizontalAlignment = HorizontalAlignment.Center;
+                holder.Children.Add(icon);
+                return;
+            }
+            img.Background = new ImageBrush(bmp) { Stretch = Stretch.UniformToFill };
+            Motion.Animate(img, UIElement.OpacityProperty, 1, 360, 0, 0);
+        }
+    }
+
     public static void OnClick(FrameworkElement el, Action a)
     {
         el.Cursor = Cursors.Hand;

@@ -162,6 +162,8 @@ public static class Loc
         if (text.Length >= 2 && text.Length <= 400 && tb.Inlines.Count <= 1)
         {
             var t = T(text);
+            // documentation screenshots never show the real account name
+            if (App.CaptureDir is not null) t = t.Replace(@"\Users\" + Environment.UserName, @"\Users\you", StringComparison.OrdinalIgnoreCase);
             if (t != text) { tb.Text = t; result = tb.Text; }
         }
         // in right-to-left languages, text that stays in a left-to-right script keeps its own order

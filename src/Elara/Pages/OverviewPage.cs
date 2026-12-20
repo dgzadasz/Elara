@@ -122,7 +122,10 @@ public sealed class OverviewPage : PageBase
         g.ColumnDefinitions.Add(new ColumnDefinition());
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        g.Children.Add(new Image { Source = DeviceArt.For(d, 160), Height = 44, HorizontalAlignment = HorizontalAlignment.Left });
+        var pic = DeviceArt.Visual(d, 44, 12, compact: true);
+        pic.Width = 44;
+        pic.HorizontalAlignment = HorizontalAlignment.Left;
+        g.Children.Add(pic);
         var name = Ui.Text(d.Name, "Body");
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.TextWrapping = TextWrapping.NoWrap;

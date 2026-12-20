@@ -5,7 +5,7 @@ using Microsoft.Win32;
 
 namespace Elara.Core;
 
-public sealed record ReleaseInfo(Version Version, string Tag, string Name, string Notes, string PageUrl, string? AssetName, string? AssetUrl, long AssetSize);
+public sealed record ReleaseInfo(Version Version, string Tag, string Name, string Notes, string PageUrl, string? AssetName, string? AssetUrl, long AssetSize, string? Sha256, string? SumsUrl);
 
 /// <summary>
 /// Checks GitHub Releases of the configured repository. Nothing is downloaded or installed
@@ -46,7 +46,7 @@ public static class UpdateManager
         if (!Version.TryParse(tag.TrimStart('v', 'V').Split('-')[0], out var version))
             throw new InvalidOperationException($"Release tag '{tag}' is not a version number.");
 
-        string? assetName = null, assetUrl = null;
+        string? assetName = null, assetUrl = null, sha = null, sumsUrl = null;
         long size = 0;
         if (root.TryGetProperty("assets", out var assets))
         {
@@ -61,10 +61,16 @@ public static class UpdateManager
                     assetName = n;
                     assetUrl = a.GetProperty("browser_download_url").GetString();
                     size = a.GetProperty("size").GetInt64();
+                    // GitHub publishes a SHA-256 for every uploaded file
+                    if (a.TryGetProperty("digest", out var dg) && dg.GetString() is string d && d.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                        sha = d[7..].ToLowerInvariant();
                     break;
                 }
                 if (assetUrl is not null) break;
             }
+            foreach (var a in assets.EnumerateArray())
+                if ((a.GetProperty("name").GetString() ?? "").Equals("SHA256SUMS.txt", StringComparison.OrdinalIgnoreCase))
+                    sumsUrl = a.GetProperty("browser_download_url").GetString();
         }
 
         AppSettings.Current.LastUpdateCheck = DateTime.Now;
@@ -72,7 +78,7 @@ public static class UpdateManager
 
         var info = new ReleaseInfo(version, tag, root.GetProperty("name").GetString() ?? tag,
             root.TryGetProperty("body", out var b) ? b.GetString() ?? "" : "",
-            root.GetProperty("html_url").GetString() ?? "", assetName, assetUrl, size);
+            root.GetProperty("html_url").GetString() ?? "", assetName, assetUrl, size, sha, sumsUrl);
 
         Available = Normalize(version) > Normalize(Current) ? info : null;
         Log.Info($"update check: latest {tag}, current {Current}, update={(Available is not null)}");
@@ -102,7 +108,27 @@ public static class UpdateManager
             read += n;
             if (total > 0) progress?.Report((double)read / total);
         }
-        Log.Info($"update downloaded to {target}");
+        dst.Close();
+
+        // integrity: the file must match the published SHA-256, and an installer must be a newer ELARA
+        var expected = r.Sha256;
+        if (expected is null && r.SumsUrl is not null)
+        {
+            var sums = await Http.GetStringAsync(r.SumsUrl);
+            expected = sums.Split('\n').Select(l => l.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries))
+                .FirstOrDefault(p => p.Length == 2 && p[1].TrimStart('*').Trim().Equals(r.AssetName, StringComparison.OrdinalIgnoreCase))?[0].ToLowerInvariant();
+        }
+        if (expected is null) { File.Delete(target); throw new InvalidOperationException("This release publishes no checksum, so the download cannot be verified. Nothing was installed."); }
+        var actual = Elara.Setup.SetupEngine.HashHex(target);
+        if (actual != expected) { File.Delete(target); throw new InvalidOperationException("The download is damaged or was changed (checksum mismatch). It was deleted; nothing was installed."); }
+        if (target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+        {
+            var fv = FileVersionInfo.GetVersionInfo(target);
+            var v = new Version(fv.FileMajorPart, fv.FileMinorPart, fv.FileBuildPart);
+            if (fv.ProductName != "ELARA" || Normalize(v) <= Normalize(Current))
+            { File.Delete(target); throw new InvalidOperationException($"The downloaded file is not a newer ELARA (found {fv.ProductName} {v.ToString(3)})."); }
+        }
+        Log.Info($"update downloaded to {target}, sha256 verified");
         return target;
     }
 
@@ -111,7 +137,13 @@ public static class UpdateManager
     {
         if (file.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
-            Process.Start(new ProcessStartInfo(file) { UseShellExecute = true });
+            // installed copy: the new setup replaces the program in place and reopens it; otherwise it installs normally
+            var installed = Elara.Setup.SetupEngine.Detect();
+            var here = Path.GetDirectoryName(AppPaths.ExePath)!.TrimEnd('\\');
+            var args = installed is not null && installed.Directory.TrimEnd('\\').Equals(here, StringComparison.OrdinalIgnoreCase)
+                ? $"--update \"{installed.Directory}\" --wait {Environment.ProcessId}"
+                : "--setup";
+            Process.Start(new ProcessStartInfo(file, args) { UseShellExecute = true });
             System.Windows.Application.Current.Shutdown();
         }
         else

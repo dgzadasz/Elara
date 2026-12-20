@@ -245,8 +245,8 @@ public partial class MainWindow : Window
         }
         PageHost.Content = page;
         if (!Motion.Enabled) return;
-        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { EasingFunction = Motion.Out });
-        PageShift.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(14, 0, TimeSpan.FromMilliseconds(380)) { EasingFunction = Motion.Out });
+        PageHost.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(280)) { EasingFunction = Motion.Out });
+        PageShift.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(12, 0, TimeSpan.FromMilliseconds(420)) { EasingFunction = Motion.Out });
     }
 
     void PlaceIndicator(bool animate)
@@ -301,8 +301,7 @@ public partial class MainWindow : Window
         no.Margin = new Thickness(0, 0, 10, 0);
         var body = new Border
         {
-            Width = 460, Padding = new Thickness(30, 28, 30, 26), CornerRadius = new CornerRadius(22),
-            Background = (Brush)FindResource("SurfaceBrush"), BorderBrush = (Brush)FindResource("Line2Brush"), BorderThickness = new Thickness(1),
+            Width = 460, Padding = new Thickness(30, 28, 30, 26), Style = (Style)FindResource("Surface"),
             Effect = (System.Windows.Media.Effects.Effect)FindResource("SoftShadow"),
             Child = Ui.Stack(
                 Ui.Text(title, "H1"),

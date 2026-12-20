@@ -57,7 +57,7 @@ O ELARA abre no idioma do Windows e, em **Configurações → Aparência**, voc�
 
 ### Atualizações
 
-O ELARA consulta os Releases do GitHub e avisa quando há versão nova. Nada é baixado nem instalado sem a sua confirmação, e os downloads vêm só do github.com. Você encontra isso em **Configurações → Atualizações**.
+O ELARA consulta os Releases do GitHub e avisa quando há versão nova. Nada é baixado nem instalado sem a sua confirmação, e os downloads vêm só do github.com. Cada download é conferido pelo SHA-256 publicado no release antes de ser usado. Na versão instalada, a atualização troca só o programa: um backup da versão anterior é guardado e, se algo falhar, ela volta sozinha. Suas configurações nunca são apagadas.
 
 ### Compatibilidade
 
@@ -68,9 +68,26 @@ Cada recurso tem um selo: **Disponível**, **Parcial**, **Dependência externa**
 
 ### Instalação
 
-1. Baixe o arquivo da versão mais recente em **Releases**.
-2. Execute `Elara.exe`. Não precisa de administrador.
+1. Baixe o `ELARA-Setup.exe` da versão mais recente em **Releases**.
+2. Execute e siga o instalador: escolha a pasta, para quem instalar (só você ou todos) e os atalhos. Só para você não precisa de administrador.
 3. Para o modo **portátil**, use o `.zip`: as configurações ficam na pasta `data` ao lado do executável.
+
+| | |
+|---|---|
+| <img src="docs/screenshots/setup-welcome.png" width="440"> | <img src="docs/screenshots/uninstall-review.png" width="440"> |
+
+### Desinstalação
+
+Pelo **Configurações do Windows → Aplicativos** ou por **Configurações → Geral** no ELARA. Duas opções:
+
+- **Normal**: remove o programa, os atalhos e os registros, e mantém suas configurações para uma próxima instalação.
+- **Completa**: remove tudo o que o ELARA instalou ou criou (programa, atalhos, inicialização, registro, configurações, logs, caches e imagens baixadas).
+
+O instalador grava um inventário (`elara-install.json`) e o desinstalador remove só o que está nele. Arquivos que não pertencem ao ELARA são mantidos e listados no final.
+
+### Créditos das imagens
+
+Os papéis de parede da coleção vêm do **Wikimedia Commons**, com licenças livres. O autor, a licença e o link da fonte aparecem junto de cada imagem. Os periféricos aparecem com as ilustrações do ELARA, e você pode trocar pela imagem que quiser.
 
 ### Compilar a partir do código
 
@@ -119,7 +136,15 @@ ELARA starts in the Windows display language. You can switch to any of **75 lang
 
 ### Updates
 
-ELARA checks GitHub Releases. Nothing is downloaded or installed until you confirm, and downloads come from github.com only.
+ELARA checks GitHub Releases. Nothing is downloaded or installed until you confirm, downloads come from github.com only and each one is checked against the SHA-256 published with the release. Installed copies update in place: the previous version is backed up and restored automatically if anything fails, and your settings are never touched.
+
+### Install and uninstall
+
+Run `ELARA-Setup.exe` from **Releases** and pick the folder, scope (just you or everyone) and shortcuts. The uninstaller, available from Windows' Installed apps or **Settings → General**, offers a **normal** uninstall that keeps your settings and a **complete** one that removes everything ELARA created. Removal is driven by the install inventory (`elara-install.json`); files ELARA did not create are kept.
+
+### Image credits
+
+Collection wallpapers come from **Wikimedia Commons** under free licenses; author, license and source are shown with every picture. Devices use ELARA's own illustrations, and you can swap in any picture you like.
 
 ### Build
 

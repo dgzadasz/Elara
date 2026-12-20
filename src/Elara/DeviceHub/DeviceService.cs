@@ -22,6 +22,10 @@ public static class DeviceService
         {
             var list = await Task.Run(DeviceScanner.Scan);
             var previous = Devices;
+            // an exactly identified model knows its own type better than the interfaces it exposes
+            // (a DualShock 4 has an audio interface but is a controller)
+            foreach (var d in list)
+                if (d.Known is { } m && Enum.TryParse<DeviceCategory>(m.Type, out var cat)) d.Category = cat;
             Devices = list;
             LastScan = DateTime.Now;
             if (!_firstScan) Diff(previous, list);

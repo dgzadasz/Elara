@@ -1,0 +1,251 @@
+{
+ "generated": "2026-12-19",
+ "models": [
+  {
+   "vendor": "Microsoft",
+   "model": "Xbox 360 Controller",
+   "type": "Controller",
+   "usb": [
+    "045E:028E"
+   ],
+   "names": [
+    "Controller (XBOX 360 For Windows)"
+   ]
+  },
+  {
+   "vendor": "Microsoft",
+   "model": "Xbox 360 Wireless Receiver",
+   "type": "Receiver",
+   "usb": [
+    "045E:0719"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Microsoft",
+   "model": "Xbox Wireless Controller",
+   "type": "Controller",
+   "usb": [
+    "045E:02EA",
+    "045E:02DD",
+    "045E:02E0",
+    "045E:02FD",
+    "045E:0B12",
+    "045E:0B13",
+    "045E:0B20"
+   ],
+   "names": [
+    "Xbox Wireless Controller"
+   ]
+  },
+  {
+   "vendor": "Microsoft",
+   "model": "Xbox Elite Wireless Controller",
+   "type": "Controller",
+   "usb": [
+    "045E:02E3",
+    "045E:0B00",
+    "045E:0B05"
+   ],
+   "names": [
+    "Xbox Elite Wireless Controller"
+   ]
+  },
+  {
+   "vendor": "Sony",
+   "model": "DualShock 4",
+   "type": "Controller",
+   "usb": [
+    "054C:05C4",
+    "054C:09CC"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Sony",
+   "model": "DualSense",
+   "type": "Controller",
+   "usb": [
+    "054C:0CE6"
+   ],
+   "names": [
+    "DualSense Wireless Controller"
+   ]
+  },
+  {
+   "vendor": "Sony",
+   "model": "DualSense Edge",
+   "type": "Controller",
+   "usb": [
+    "054C:0DF2"
+   ],
+   "names": [
+    "DualSense Edge Wireless Controller"
+   ]
+  },
+  {
+   "vendor": "Nintendo",
+   "model": "Switch Pro Controller",
+   "type": "Controller",
+   "usb": [
+    "057E:2009"
+   ],
+   "names": [
+    "Pro Controller"
+   ]
+  },
+  {
+   "vendor": "Nintendo",
+   "model": "Joy-Con (L)",
+   "type": "Controller",
+   "usb": [
+    "057E:2006"
+   ],
+   "names": [
+    "Joy-Con (L)"
+   ]
+  },
+  {
+   "vendor": "Nintendo",
+   "model": "Joy-Con (R)",
+   "type": "Controller",
+   "usb": [
+    "057E:2007"
+   ],
+   "names": [
+    "Joy-Con (R)"
+   ]
+  },
+  {
+   "vendor": "Logitech",
+   "model": "Unifying Receiver",
+   "type": "Receiver",
+   "usb": [
+    "046D:C52B"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "Bolt Receiver",
+   "type": "Receiver",
+   "usb": [
+    "046D:C548"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "LIGHTSPEED Receiver",
+   "type": "Receiver",
+   "usb": [
+    "046D:C539",
+    "046D:C53A",
+    "046D:C53F",
+    "046D:C547",
+    "046D:C541",
+    "046D:C545"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "HD Pro Webcam C920",
+   "type": "Camera",
+   "usb": [
+    "046D:082D"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "C922 Pro Stream Webcam",
+   "type": "Camera",
+   "usb": [
+    "046D:085C"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "BRIO",
+   "type": "Camera",
+   "usb": [
+    "046D:085E"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "G502 HERO",
+   "type": "Mouse",
+   "usb": [
+    "046D:C08B"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "Logitech",
+   "model": "MX Master 3",
+   "type": "Mouse",
+   "usb": [
+    "046D:4082",
+    "046D:B023"
+   ],
+   "names": [
+    "MX Master 3"
+   ]
+  },
+  {
+   "vendor": "Apple",
+   "model": "Magic Keyboard",
+   "type": "Keyboard",
+   "usb": [
+    "05AC:0267"
+   ],
+   "names": [
+    "Magic Keyboard"
+   ]
+  },
+  {
+   "vendor": "Apple",
+   "model": "Magic Mouse",
+   "type": "Mouse",
+   "usb": [
+    "05AC:0269"
+   ],
+   "names": [
+    "Magic Mouse"
+   ]
+  },
+  {
+   "vendor": "Apple",
+   "model": "Magic Trackpad",
+   "type": "Mouse",
+   "usb": [
+    "05AC:0265"
+   ],
+   "names": [
+    "Magic Trackpad"
+   ]
+  },
+  {
+   "vendor": "Blue",
+   "model": "Yeti",
+   "type": "Microphone",
+   "usb": [
+    "B58E:9E84"
+   ],
+   "names": []
+  },
+  {
+   "vendor": "8BitDo",
+   "model": "Ultimate Controller",
+   "type": "Controller",
+   "usb": [],
+   "names": [
+    "8BitDo Ultimate"
+   ]
+  }
+ ]
+}

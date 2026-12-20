@@ -102,10 +102,8 @@ public static class Ui
         }
         return new Border
         {
-            Background = Brush("Surface2Brush"),
-            BorderBrush = Brush("LineBrush"),
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(9),
+            Background = new SolidColorBrush(Color.FromArgb(0x10, 255, 255, 255)),
+            CornerRadius = new CornerRadius(20),
             Padding = new Thickness(3),
             Child = panel,
             VerticalAlignment = VerticalAlignment.Center,
@@ -135,14 +133,17 @@ public static class Ui
         Child = new TextBlock { Text = text, FontSize = 11, FontWeight = FontWeights.SemiBold, Foreground = Brush(fgKey) },
     };
 
+    /// <summary>Marks setting rows so pages can gather neighbours into one rounded group.</summary>
+    public static readonly object SettingTag = new();
+
     /// <summary>A settings line: title + description on the left, control on the right.</summary>
     public static Grid Setting(string title, string description, FrameworkElement? control, Support support = Support.Available, bool divider = true)
     {
-        var g = new Grid { Margin = new Thickness(0, 0, 0, 0) };
+        var g = new Grid { Margin = new Thickness(0, 0, 0, 0), Tag = SettingTag };
         g.ColumnDefinitions.Add(new ColumnDefinition());
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
-        var left = new StackPanel { Margin = new Thickness(0, 14, 24, 14) };
+        var left = new StackPanel { Margin = new Thickness(0, 15, 24, 15) };
         var head = Row(Text(title, "Body"));
         if (support != Support.Available)
         {
@@ -163,7 +164,7 @@ public static class Ui
 
         if (divider)
         {
-            var line = new Border { Height = 1, Background = Brush("LineBrush"), VerticalAlignment = VerticalAlignment.Bottom };
+            var line = new Border { Height = 1, Background = new SolidColorBrush(Color.FromArgb(0x0E, 255, 255, 255)), VerticalAlignment = VerticalAlignment.Bottom };
             Grid.SetColumnSpan(line, 2);
             g.Children.Add(line);
         }
@@ -197,10 +198,8 @@ public static class Ui
     {
         Width = size,
         Height = size,
-        CornerRadius = new CornerRadius(10),
-        Background = Brush("Surface2Brush"),
-        BorderBrush = Brush("LineBrush"),
-        BorderThickness = new Thickness(1),
+        CornerRadius = new CornerRadius(size * 0.34),
+        Background = new SolidColorBrush(Color.FromArgb(0x12, 255, 255, 255)),
         Child = new TextBlock
         {
             Text = glyph,
@@ -242,6 +241,7 @@ public abstract class PageBase : UserControl
         {
             OnShown();
             if (_shownOnce) return;
+            GroupSettings();
             _shownOnce = true;
             int i = 0;
             foreach (UIElement c in Body.Children) Motion.Enter(c, Math.Min(i++, 8) * 45);
@@ -253,6 +253,30 @@ public abstract class PageBase : UserControl
     {
         while (Body.Children.Count > _headerCount) Body.Children.RemoveAt(_headerCount);
         Build();
+        GroupSettings();
+    }
+
+    /// <summary>Consecutive setting rows become one rounded group with inset hairlines, instead of loose lines on the canvas.</summary>
+    void GroupSettings()
+    {
+        for (int i = _headerCount; i < Body.Children.Count; i++)
+        {
+            if (Body.Children[i] is not FrameworkElement { Tag: var t } || !ReferenceEquals(t, Ui.SettingTag)) continue;
+            int end = i;
+            while (end + 1 < Body.Children.Count && Body.Children[end + 1] is FrameworkElement { Tag: var t2 } && ReferenceEquals(t2, Ui.SettingTag)) end++;
+            var rows = new List<UIElement>();
+            for (int k = i; k <= end; k++) rows.Add(Body.Children[k]);
+            Body.Children.RemoveRange(i, rows.Count);
+            var stack = new StackPanel();
+            for (int k = 0; k < rows.Count; k++)
+            {
+                if (rows[k] is Grid g && k == rows.Count - 1)
+                    foreach (var line in g.Children.OfType<Border>().Where(b => b.Height == 1 && b.VerticalAlignment == VerticalAlignment.Bottom).ToList())
+                        g.Children.Remove(line);
+                stack.Children.Add(rows[k]);
+            }
+            Body.Children.Insert(i, new Border { Style = Ui.Res<Style>("Group"), Child = stack, Margin = new Thickness(0, 0, 0, 6) });
+        }
     }
 
     protected void Section(string label) =>

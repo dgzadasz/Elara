@@ -85,6 +85,9 @@ public sealed class DeviceInfo
         _ => "usb",
     } + ".png";
 
+    /// <summary>The identified model, when ELARA knows it exactly.</summary>
+    public KnownModel? Known => ModelCatalog.Match(this);
+
     public VendorSoftware? Software => DeviceCatalog.SoftwareFor(Vid);
 
     public string BatteryLabel => Battery?.Label ?? "";

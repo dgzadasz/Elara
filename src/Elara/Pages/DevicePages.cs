@@ -12,21 +12,11 @@ namespace Elara.Pages;
 
 static class DeviceUi
 {
-    /// <summary>Soft spotlight behind a device picture, like a product stage.</summary>
-    public static Grid Stage(DeviceInfo d, double height, int decode)
-    {
-        var g = new Grid { Height = height };
-        g.Children.Add(new Border
-        {
-            Background = new RadialGradientBrush(Color.FromArgb(34, 255, 255, 255), Color.FromArgb(0, 255, 255, 255)) { RadiusX = 0.5, RadiusY = 0.55 },
-        });
-        g.Children.Add(new Image
-        {
-            Source = DeviceArt.For(d, decode), Stretch = Stretch.Uniform, Margin = new Thickness(height * 0.1),
-            Effect = AppSettings.Current.ReduceEffects ? null : new DropShadowEffect { BlurRadius = 30, ShadowDepth = 12, Direction = 270, Opacity = 0.6, Color = Colors.Black },
-        });
-        return g;
-    }
+    /// <summary>The device picture: user image, real photo of the model, or a neutral icon plate.</summary>
+    public static FrameworkElement Stage(DeviceInfo d, double height, double radius = 22, bool compact = false) => DeviceArt.Visual(d, height, radius, compact);
+
+    /// <summary>"Sony DualSense" when the model is known exactly, otherwise the name Windows reports.</summary>
+    public static string Title(DeviceInfo d) => d.Known?.FullName ?? d.Name;
 
     public static (string Label, string Brush) State(BatteryReading? b, bool connected = true)
     {
@@ -100,7 +90,7 @@ public sealed class MyDevicesPage : PageBase
         {
             var count = all.Count(f.Match);
             if (count == 0 && f.Label != "All") continue;
-            var r = new RadioButton { Content = $"{f.Label}  {count}", Style = Ui.Res<Style>("Segment"), GroupName = group, IsChecked = _filter == f.Label, Margin = new Thickness(0, 0, 4, 6) };
+            var r = new RadioButton { Content = $"{f.Label}  {count}", Style = Ui.Res<Style>("Chip"), GroupName = group, IsChecked = _filter == f.Label, Margin = new Thickness(0, 0, 4, 6) };
             var label = f.Label;
             r.Click += (_, _) => { _filter = label; Rebuild(); };
             chips.Children.Add(r);
@@ -121,39 +111,109 @@ public sealed class MyDevicesPage : PageBase
             return;
         }
 
-        var wrap = new WrapPanel { Margin = new Thickness(0, 0, -18, 0) };
-        foreach (var d in list) wrap.Children.Add(Tile(d));
-        Add(wrap);
+        // the devices that say the most (a real photo, a battery) lead; everything else sits in one quiet list
+        var featured = list.OrderByDescending(d => (d.Battery is not null ? 2 : 0) + (d.Known is not null ? 1 : 0))
+                           .Where(d => d.Battery is not null || d.Known is not null).Take(2).ToList();
+        if (featured.Count > 0)
+        {
+            var row = new Grid { Margin = new Thickness(0, 0, 0, 28) };
+            for (int i = 0; i < 2; i++) row.ColumnDefinitions.Add(new ColumnDefinition());
+            for (int i = 0; i < featured.Count; i++)
+            {
+                var f = Feature(featured[i]);
+                f.Margin = new Thickness(i == 0 ? 0 : 10, 0, i == 0 ? 10 : 0, 0);
+                Grid.SetColumn(f, i);
+                if (featured.Count == 1) Grid.SetColumnSpan(f, 2);
+                row.Children.Add(f);
+            }
+            Add(row);
+        }
+        var rest = list.Except(featured).ToList();
+        if (rest.Count > 0)
+        {
+            if (featured.Count > 0) Section("EVERYTHING ELSE");
+            var listBody = new StackPanel();
+            for (int i = 0; i < rest.Count; i++) listBody.Children.Add(Line(rest[i], i < rest.Count - 1));
+            Add(new Border { Style = Ui.Res<Style>("Group"), Child = listBody });
+        }
     }
 
-    static Border Tile(DeviceInfo d)
+    static Border Feature(DeviceInfo d)
     {
-        var name = Ui.Text(d.Name, "H2");
-        name.TextTrimming = TextTrimming.CharacterEllipsis;
-        name.TextWrapping = TextWrapping.NoWrap;
-        var sub = string.Join(" · ", new[] { d.Vendor, d.CategoryLabel }.Where(s => s.Length > 0));
+        var g = new Grid();
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(200) });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.Children.Add(DeviceUi.Stage(d, 200, 20));
 
-        var foot = new Grid { Margin = new Thickness(0, 16, 0, 0) };
-        foot.Children.Add(Ui.Row(Ui.Dot(d.StatusLabel == "Connected" ? "GoodBrush" : "WarnBrush", 6), Ui.Text(d.ConnectionLabel, "Muted", new Thickness(8, 0, 0, 0))));
+        var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(26, 0, 8, 0) };
+        info.Children.Add(Ui.Text(string.Join(" · ", new[] { d.Vendor, d.CategoryLabel }.Where(s => s.Length > 0)).ToUpperInvariant(), "Label"));
+        var name = Ui.Text(DeviceUi.Title(d), "H1", new Thickness(0, 8, 0, 0));
+        name.MaxHeight = 56;
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        info.Children.Add(name);
+        info.Children.Add(Ui.Row(Ui.Dot(d.StatusLabel == "Connected" ? "GoodBrush" : "WarnBrush", 6), Ui.Text($"{d.StatusLabel} · {d.ConnectionLabel}", "Muted", new Thickness(8, 0, 0, 0))).Spaced(new Thickness(0, 10, 0, 0)));
         if (d.Battery is not null)
         {
-            var bat = Ui.Row(Ui.Text(d.BatteryLabel, "Body", new Thickness(0, 0, 8, 0)), DeviceUi.Ring(d.Battery, 20, 3));
-            bat.HorizontalAlignment = HorizontalAlignment.Right;
-            foot.Children.Add(bat);
+            var (state, brush) = DeviceUi.State(d.Battery);
+            info.Children.Add(Ui.Row(DeviceUi.Ring(d.Battery, 30, 3.5), Ui.Stack(Ui.Text(d.BatteryLabel, "H2"), Ui.Text(state, "Muted").Tint(brush)).Spaced(new Thickness(12, 0, 0, 0))).Spaced(new Thickness(0, 18, 0, 0)));
         }
+        Grid.SetColumn(info, 1);
+        g.Children.Add(info);
 
-        var body = Ui.Stack(DeviceUi.Stage(d, 170, 520), name.Spaced(new Thickness(0, 6, 0, 0)), Ui.Text(sub, "Muted", new Thickness(0, 3, 0, 0)), foot);
-        var tile = new Border
+        var card = new Border { Style = Ui.Res<Style>("Surface"), Padding = new Thickness(14), Child = g };
+        Motion.Lift(card, 4);
+        Blocks.OnClick(card, () => MainWindow.Current?.Navigate("device", d.Key));
+        return card;
+    }
+
+    static Grid Line(DeviceInfo d, bool divider)
+    {
+        var g = new Grid { Background = Brushes.Transparent, Cursor = System.Windows.Input.Cursors.Hand };
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(64) });
+        g.ColumnDefinitions.Add(new ColumnDefinition());
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        var hover = new Border { CornerRadius = new CornerRadius(14), Background = Ui.Brush("HoverBrush"), Opacity = 0, Margin = new Thickness(-10, 2, -10, 2) };
+        Grid.SetColumnSpan(hover, 4);
+        g.Children.Add(hover);
+
+        var pic = DeviceUi.Stage(d, 46, 13, compact: true);
+        pic.Width = 46;
+        pic.HorizontalAlignment = HorizontalAlignment.Left;
+        pic.Margin = new Thickness(0, 12, 0, 12);
+        g.Children.Add(pic);
+
+        var name = Ui.Text(DeviceUi.Title(d), "Body");
+        name.TextTrimming = TextTrimming.CharacterEllipsis;
+        name.TextWrapping = TextWrapping.NoWrap;
+        var info = Ui.Stack(name, Ui.Text(string.Join(" · ", new[] { d.Vendor, d.CategoryLabel, d.ConnectionLabel }.Where(s => s.Length > 0)), "Muted", new Thickness(0, 2, 0, 0)));
+        info.VerticalAlignment = VerticalAlignment.Center;
+        Grid.SetColumn(info, 1);
+        g.Children.Add(info);
+
+        if (d.Battery is not null)
         {
-            Width = 262, Margin = new Thickness(0, 0, 18, 18), Padding = new Thickness(20, 16, 20, 18), CornerRadius = new CornerRadius(22),
-            Background = new LinearGradientBrush(Color.FromRgb(21, 21, 24), Color.FromRgb(14, 14, 16), 90),
-            BorderBrush = Ui.Brush("LineBrush"), BorderThickness = new Thickness(1), Child = body,
-        };
-        tile.MouseEnter += (_, _) => tile.BorderBrush = Ui.Brush("Line2Brush");
-        tile.MouseLeave += (_, _) => tile.BorderBrush = Ui.Brush("LineBrush");
-        Motion.Lift(tile, 5);
-        Blocks.OnClick(tile, () => MainWindow.Current?.Navigate("device", d.Key));
-        return tile;
+            var bat = Ui.Row(Ui.Text(d.BatteryLabel, "Body", new Thickness(0, 0, 10, 0)), DeviceUi.Ring(d.Battery, 20, 3));
+            bat.VerticalAlignment = VerticalAlignment.Center;
+            bat.Margin = new Thickness(16, 0, 16, 0);
+            Grid.SetColumn(bat, 2);
+            g.Children.Add(bat);
+        }
+        var chevron = Ui.Icon("\uE76C", 11, "FaintBrush");
+        Grid.SetColumn(chevron, 3);
+        g.Children.Add(chevron);
+
+        if (divider)
+        {
+            var line = new Border { Height = 1, Background = Ui.Brush("LineBrush"), VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(64, 0, 0, 0) };
+            Grid.SetColumnSpan(line, 4);
+            g.Children.Add(line);
+        }
+        g.MouseEnter += (_, _) => Motion.Animate(hover, UIElement.OpacityProperty, 1, 140);
+        g.MouseLeave += (_, _) => Motion.Animate(hover, UIElement.OpacityProperty, 0, 200);
+        Blocks.OnClick(g, () => MainWindow.Current?.Navigate("device", d.Key));
+        return g;
     }
 }
 
@@ -185,10 +245,12 @@ public sealed class DeviceDetailPage : PageBase
         var hero = new Grid();
         hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(5, GridUnitType.Star) });
         hero.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(4, GridUnitType.Star) });
-        hero.Children.Add(DeviceUi.Stage(d, 330, 900));
+        hero.Children.Add(DeviceUi.Stage(d, 330, 28));
 
         var info = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(36, 0, 0, 0) };
         info.Children.Add(Ui.Text(string.Join(" · ", new[] { d.Vendor, d.CategoryLabel }.Where(s => s.Length > 0)).ToUpperInvariant(), "Label"));
+        if (d.Known is { } known)
+            info.Children.Add(Ui.Row(Ui.Icon("\uE73E", 12, "GoodBrush"), Ui.Text($"Identified as {known.FullName}", "Body", new Thickness(8, 0, 0, 0))).Spaced(new Thickness(0, 10, 0, 0)));
         info.Children.Add(Ui.Text(d.IdLabel.Length > 0 ? d.IdLabel : d.ConnectionLabel, "Muted", new Thickness(0, 8, 0, 0)));
         var status = Ui.Row(Ui.Dot(d.StatusLabel == "Connected" ? "GoodBrush" : "WarnBrush", 8), Ui.Text($"{d.StatusLabel} · {d.ConnectionLabel}", "Body", new Thickness(10, 0, 0, 0)));
         status.Margin = new Thickness(0, 18, 0, 26);
@@ -295,18 +357,24 @@ public sealed class DeviceDetailPage : PageBase
         }
 
         Section("PICTURE");
+        var kind = DeviceArt.Kind(d);
+        string current = kind == ArtKind.Custom
+            ? "Your own image. It applies to every device of this model."
+            : "ELARA's illustration for this kind of device. Use a PNG with a transparent background for your own.";
         var choose = Ui.Ghost("Choose image…", () =>
         {
-            var dlg = new OpenFileDialog { Title = $"Picture for {d.Name}", Filter = "Transparent PNG|*.png|Images|*.png;*.jpg;*.jpeg;*.webp" };
+            var dlg = new OpenFileDialog { Title = $"Picture for {d.Name}", Filter = "Images|*.png;*.jpg;*.jpeg;*.webp|Transparent PNG|*.png" };
             if (dlg.ShowDialog() != true) return;
             DeviceArt.SetCustom(d, dlg.FileName);
             Rebuild();
         });
-        var pictureRow = Ui.Row(choose);
-        if (DeviceArt.HasCustom(d))
+        var fromLink = Ui.Ghost("Image from a link…", () => AskLink(d));
+        var pictureRow = Ui.Row(choose, fromLink.Spaced(new Thickness(10, 0, 0, 0)));
+        if (kind == ArtKind.Custom)
             pictureRow.Children.Add(new Button { Content = "Use ELARA's illustration", Style = Ui.Res<Style>("LinkButton"), Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }
                 .Tap(() => { DeviceArt.Reset(d); Rebuild(); }));
-        Add(Ui.Setting("Device picture", "Use a PNG with a transparent background for the best look. It applies to every device of this model.", pictureRow, divider: false));
+        Add(Ui.Setting("Device picture", current, null, divider: false));
+        Add(pictureRow.Spaced(new Thickness(0, 4, 0, 0)));
 
         Section("TECHNICAL");
         void Fact(string label, string value, bool last = false) { if (value.Length > 0) Add(Ui.Setting(label, value, null, divider: !last)); }
@@ -317,6 +385,32 @@ public sealed class DeviceDetailPage : PageBase
         var copy = new Button { Content = "Copy", Style = Ui.Res<Style>("LinkButton"), IsEnabled = d.InstanceId.Length > 0 };
         copy.Click += (_, _) => { Clipboard.SetText(d.InstanceId); Notifications.Post("Device Hub", "Copied", "Instance id is on the clipboard"); };
         Add(Ui.Setting("Instance id", d.InstanceId, copy, divider: false));
+    }
+
+    void AskLink(DeviceInfo d)
+    {
+        var w = MainWindow.Current;
+        if (w is null) return;
+        var box = new TextBox { Style = Ui.Res<Style>("Field"), Width = 460, Margin = new Thickness(0, 18, 0, 0) };
+        var status = Ui.Text("", "Muted", new Thickness(2, 10, 0, 0));
+        Button? ok = null;
+        ok = Ui.Primary("Use this image", async () =>
+        {
+            ok!.IsEnabled = false;
+            status.Text = "Downloading…";
+            try { await DeviceArt.SetFromLinkAsync(d, box.Text); w.CloseOverlay(); Rebuild(); }
+            catch (Exception ex) { status.Text = ex.Message; ok.IsEnabled = true; }
+        });
+        var cancel = Ui.Ghost("Cancel", w.CloseOverlay);
+        var body = Ui.Stack(
+            Ui.Text("Image from a link", "H1"),
+            Ui.Text("Paste the address of a product picture, for example from the maker's page (right-click the picture, Copy image address). ELARA downloads it once and keeps it on this PC.", "Muted", new Thickness(0, 8, 0, 0)),
+            box, status,
+            Ui.Row(cancel, ok.Spaced(new Thickness(10, 0, 0, 0))).Spaced(new Thickness(0, 22, 0, 0)));
+        ((FrameworkElement)body.Children[^1]).HorizontalAlignment = HorizontalAlignment.Right;
+        body.MaxWidth = 520;
+        w.ShowOverlay(new Border { Style = Ui.Res<Style>("Surface"), Padding = new Thickness(30, 26, 30, 24), Child = body });
+        box.Focus();
     }
 }
 
