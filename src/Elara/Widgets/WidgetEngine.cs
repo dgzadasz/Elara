@@ -54,9 +54,9 @@ public static class WidgetCatalog
         new(WidgetKind.Battery, "Battery", "System", "\uE83F", "This PC's battery.",
             BatteryMonitor.SystemBattery() is null ? "This PC has no battery." : null),
         new(WidgetKind.Notes, "Notes", "Productivity", "\uE70B", "A sticky note that saves itself."),
-        new(WidgetKind.Gpu, "GPU Monitor", "System", "\uE7F8", "", "Needs a GPU sensor provider (next update)."),
-        new(WidgetKind.Vram, "VRAM Monitor", "System", "\uE7F8", "", "Needs a GPU sensor provider (next update)."),
-        new(WidgetKind.Fps, "FPS", "System", "\uE7FC", "", "Needs a frame-time provider (next update)."),
+        new(WidgetKind.Gpu, "GPU Monitor", "System", "\uE7F8", "Graphics load and temperature."),
+        new(WidgetKind.Vram, "VRAM Monitor", "System", "\uE7F8", "Video memory in use."),
+        new(WidgetKind.Fps, "FPS", "System", "\uE7FC", "Frame rate of the game you are playing, or the last one."),
         new(WidgetKind.Weather, "Weather", "Life", "\uE9CA", "", "Needs a weather source and your consent for location."),
         new(WidgetKind.Music, "Music Player", "Life", "\uE8D6", "", "Needs the media session bridge (next update)."),
         new(WidgetKind.QuickLaunch, "Quick Launch", "Productivity", "\uE8FC", "", "Needs the app picker shared with the Dock."),
@@ -130,6 +130,15 @@ public sealed class WidgetView : Border
     }
 
     // ---- building blocks ----
+
+    /// <summary>Runs start while a live widget is on screen and stop when it goes away.</summary>
+    void Watch(Action start, Action stop)
+    {
+        if (!_live) return;
+        bool on = false;
+        Loaded += (_, _) => { if (!on) { on = true; start(); } };
+        Unloaded += (_, _) => { if (on) { on = false; stop(); } };
+    }
 
     TextBlock Head(double size) => new()
     {
@@ -317,6 +326,67 @@ public sealed class WidgetView : Border
                     d.Text = b is null ? "No battery" : b.Charging == true ? "Charging" : "On battery";
                     fill.Width = 180 * (b?.Percent ?? 0) / 100.0;
                 });
+                break;
+            }
+            case WidgetKind.Gpu:
+            {
+                var label = Sub("GPU", 11);
+                label.FontWeight = FontWeights.SemiBold;
+                var t = Head(46);
+                var d = Sub();
+                var bar = Bar(out var fill);
+                sp.Children.Add(label);
+                sp.Children.Add(t);
+                if (_cfg.ShowDetails && !Compact) { sp.Children.Add(d); sp.Children.Add(bar); }
+                Watch(() => { GpuMonitor.Acquire(); }, () => GpuMonitor.Release());
+                _updaters.Add(() =>
+                {
+                    t.Text = GpuMonitor.Usage is { } u ? $"{u:0}%" : "—";
+                    d.Text = GpuMonitor.Temperature is { } c ? $"{c:0} °C" : GpuMonitor.Name;
+                    fill.Width = 180 * (GpuMonitor.Usage ?? 0) / 100;
+                });
+                break;
+            }
+            case WidgetKind.Vram:
+            {
+                var label = Sub("VRAM", 11);
+                label.FontWeight = FontWeights.SemiBold;
+                var t = Head(46);
+                var d = Sub();
+                var bar = Bar(out var fill);
+                sp.Children.Add(label);
+                sp.Children.Add(t);
+                if (_cfg.ShowDetails && !Compact) { sp.Children.Add(d); sp.Children.Add(bar); }
+                Watch(() => GpuMonitor.Acquire(), () => GpuMonitor.Release());
+                _updaters.Add(() =>
+                {
+                    t.Text = GpuMonitor.VramUsedGb is { } v ? $"{v:0.0} GB" : "—";
+                    d.Text = GpuMonitor.VramTotalGb is { } tot ? $"of {tot:0} GB" : "";
+                    fill.Width = GpuMonitor.VramTotalGb is { } total && total > 0 ? 180 * Math.Min(1, (GpuMonitor.VramUsedGb ?? 0) / total) : 0;
+                });
+                break;
+            }
+            case WidgetKind.Fps:
+            {
+                var label = Sub("FPS", 11);
+                label.FontWeight = FontWeights.SemiBold;
+                var t = Head(46);
+                var d = Sub();
+                sp.Children.Add(label);
+                sp.Children.Add(t);
+                if (!Compact) sp.Children.Add(d);
+                t.Text = "—";
+                d.Text = _live ? "Open a game" : "Your game's frame rate";
+                FrameStats? lastFrames = null;
+                string? lastGame = null;
+                Action<OverlaySnapshot> onSample = snap =>
+                {
+                    if (snap.Frames is { } f && snap.Game is not null) { lastFrames = f; lastGame = snap.Game; d.Text = $"{snap.Game} · {f.FrameMs:0.0} ms"; }
+                    else if (lastFrames is not null) d.Text = $"{lastGame} · last game";
+                    else d.Text = FrameMonitor.State == FrameState.NeedsAccess ? "Allow FPS in ELARA" : "Open a game";
+                    t.Text = lastFrames is null ? "—" : $"{(snap.Frames ?? lastFrames).Fps:0}";
+                };
+                Watch(() => GameOverlay.Watch(onSample), () => GameOverlay.Unwatch(onSample));
                 break;
             }
             case WidgetKind.Notes:

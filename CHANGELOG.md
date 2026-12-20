@@ -5,11 +5,14 @@
 **Desempenho (Windows)**
 
 - Nova aba **Otimização** com o WinUtil do Chris Titus Tech (`irm https://christitus.com/win`): escolha os ajustes (essenciais e avançados) ou uma predefinição (Mínimo, Padrão, Avançado, Gamer) e o ELARA roda o WinUtil com exatamente essa seleção, como administrador, com ponto de restauração antes. Também abre o WinUtil completo.
+- **Contador de FPS na tela (overlay)**: mostra FPS, tempo de quadro, 1% low, CPU, GPU, temperatura da GPU, VRAM, RAM e relógio por cima dos jogos. Você escolhe o canto, o que aparece, se fica só nos jogos ou sempre, tamanho, linha ou coluna, opacidade e cores por valor; Ctrl + Alt + F esconde e mostra. O FPS é medido pelos eventos de quadro do Windows (o mesmo método do PresentMon e da Xbox Game Bar), sem mexer no jogo.
+- Widgets de **FPS**, **GPU** e **VRAM** funcionando.
 - Nova aba **FPS e Jogos**: perfil gamer em um clique, Modo de Jogo, gravação em segundo plano, otimizações para jogos em janela, aceleração do mouse, plano de energia (incluindo Desempenho Máximo), agendamento de GPU e contador de FPS. Tudo é salvo antes e pode ser restaurado.
 
 **Performance (Windows)**
 
 - New Optimization tab that runs Chris Titus Tech's WinUtil with the tweaks you pick, and a new FPS & Games tab with a one-click gaming profile and restorable game settings.
+- Configurable in-game FPS overlay (FPS, frame time, 1% low, CPU, GPU, GPU temperature, VRAM, RAM, clock), measured from Windows' frame events like PresentMon. FPS, GPU and VRAM widgets now work.
 
 ## 0.3.0
 

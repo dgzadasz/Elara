@@ -81,6 +81,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        if (App.CaptureDir is not null)
+        {
+            // screenshots render off screen and never take focus from what the user is doing
+            ShowActivated = false;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = -32000;
+            Top = 0;
+        }
         VersionText.Text = $"v{UpdateManager.Current.ToString(3)} · {SystemInfo.ProductName}";
         BuildNav();
         ApplyLanguage();
@@ -127,7 +135,7 @@ public partial class MainWindow : Window
                 Motion.Animate(RootScale, ScaleTransform.ScaleYProperty, 1, 480, 0, 0.985);
             }
             Navigate("overview");
-            if (App.CaptureDir is null) WidgetHost.Start();
+            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); }
             await DeviceService.ScanAsync();
             _poll.Start();
             if (App.CaptureDir is not null) { await CaptureAll(App.CaptureDir); return; }
@@ -417,6 +425,8 @@ public partial class MainWindow : Window
             return;
         }
         WidgetHost.CloseAll();
+        GameOverlay.Shutdown();
+        FrameMonitor.Shutdown();
         base.OnClosing(e);
     }
 }

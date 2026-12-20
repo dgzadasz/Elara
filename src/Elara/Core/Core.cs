@@ -90,6 +90,7 @@ public sealed class AppSettings
     public List<string> WallpaperHistory { get; set; } = [];
 
     // performance
+    public Elara.Widgets.OverlaySettings Overlay { get; set; } = new();
     public List<string> WinUtilSelection { get; set; } = [];
     public bool WinUtilRestorePoint { get; set; } = true;
     public DateTime? WinUtilLastRun { get; set; }

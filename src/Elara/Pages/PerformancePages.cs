@@ -1,8 +1,10 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using Elara.Core;
 using Elara.UI;
+using Elara.Widgets;
 
 namespace Elara.Pages;
 
@@ -124,11 +126,123 @@ public sealed class OptimizationPage : PageBase
 
 public sealed class FpsPage : PageBase
 {
+    OverlayView? _preview;
+    TextBlock? _liveGame;
+    readonly Action<OverlaySnapshot> _onSample;
+
     public FpsPage() : base("PERFORMANCE", "FPS & Games",
-        "Windows settings that affect frame rate and input delay. ELARA saves the current state first, so Restore puts everything back.") => Build();
+        "An FPS counter over your games, and the Windows settings that affect frame rate and input delay.")
+    {
+        _onSample = snap =>
+        {
+            _preview?.Show(snap);
+            if (_liveGame is not null)
+                _liveGame.Text = snap.Frames is { } f ? string.Format(Loc.T("Measuring {0}: {1} FPS ({2})"), snap.Game ?? f.Process, Math.Round(f.Fps), f.Api)
+                    : FrameMonitor.State switch
+                    {
+                        FrameState.Running => Loc.T("Measuring frames. Open a game to see its FPS here."),
+                        FrameState.NeedsAccess => Loc.T("FPS needs permission to read Windows' frame events (see below)."),
+                        FrameState.Failed => Loc.T("FPS measurement could not start. Details are in the log."),
+                        _ => "",
+                    };
+        };
+        Loaded += (_, _) => GameOverlay.Watch(_onSample);
+        Unloaded += (_, _) => GameOverlay.Unwatch(_onSample);
+        Build();
+    }
+
+    static void SaveOverlay()
+    {
+        AppSettings.Current.Save();
+        GameOverlay.Apply();
+    }
+
+    void BuildOverlay()
+    {
+        var o = AppSettings.Current.Overlay;
+
+        // live preview over a dark "game" backdrop, in the chosen corner
+        _preview = new OverlayView(o)
+        {
+            HorizontalAlignment = o.Corner is 1 or 3 ? HorizontalAlignment.Right : HorizontalAlignment.Left,
+            VerticalAlignment = o.Corner is 2 or 3 ? VerticalAlignment.Bottom : VerticalAlignment.Top,
+            Margin = new Thickness(16),
+        };
+        var stage = new Border
+        {
+            Height = 220, CornerRadius = new CornerRadius(14), ClipToBounds = true,
+            Background = new LinearGradientBrush(Color.FromRgb(0x1B, 0x22, 0x33), Color.FromRgb(0x0B, 0x0D, 0x12), 60),
+            Child = new Grid { Children = { _preview } },
+        };
+        _liveGame = Ui.Text("", "Muted", new Thickness(2, 10, 0, 0));
+        var head = Ui.Stack(Ui.Text("FPS COUNTER", "Label"), Ui.Text("On screen while you play", "PageTitle", new Thickness(0, 8, 0, 0)),
+            Ui.Text("Choose where it sits, what it shows and when it appears. The preview below uses your real numbers.", "Muted", new Thickness(0, 6, 0, 16)), stage, _liveGame);
+        Add(new Border { Style = Ui.Res<Style>("Surface"), Padding = new Thickness(28), Child = head, Margin = new Thickness(0, 0, 0, 10) });
+
+        Section("OVERLAY");
+        Add(Ui.Setting("Show the FPS counter", o.Hotkey ? "Ctrl + Alt + F hides and shows it at any time, also inside games." : "A small panel above your games. It never takes clicks or focus.",
+            Ui.Switch(o.Enabled, v => { o.Enabled = v; SaveOverlay(); })));
+        Add(Ui.Setting("When", "Only in games appears when a game is in front and drawing frames.",
+            Ui.Segments(["Only in games", "Always"], o.OnlyInGames ? 0 : 1, i => { o.OnlyInGames = i == 0; SaveOverlay(); })));
+        Add(Ui.Setting("Position", "Corner of the screen the game is on.",
+            Ui.Segments(["Top left", "Top right", "Bottom left", "Bottom right"], o.Corner, i => { o.Corner = i; SaveOverlay(); Rebuild(); })));
+        Add(Ui.Setting("Layout", "",
+            Ui.Segments(["Row", "Column"], o.Vertical ? 1 : 0, i => { o.Vertical = i == 1; SaveOverlay(); Rebuild(); })));
+        Add(Ui.Setting("Size", "",
+            Ui.Segments(["Small", "Medium", "Large"], o.Size, i => { o.Size = i; SaveOverlay(); Rebuild(); })));
+
+        var opacity = new Slider { Minimum = 0.3, Maximum = 1, Value = o.Opacity, Width = 220, Style = Ui.Res<Style>("ThinSlider"), SmallChange = 0.05, LargeChange = 0.1 };
+        opacity.PreviewMouseUp += (_, _) => { o.Opacity = Math.Round(opacity.Value, 2); SaveOverlay(); Rebuild(); };
+        opacity.LostKeyboardFocus += (_, _) => { o.Opacity = Math.Round(opacity.Value, 2); SaveOverlay(); };
+        Add(Ui.Setting("Background opacity", "", opacity));
+        Add(Ui.Setting("Colors by value", "FPS green from 60, yellow from 30, red below. GPU temperature yellow from 75 °C, red from 85 °C.",
+            Ui.Switch(o.ColorFps, v => { o.ColorFps = v; SaveOverlay(); Rebuild(); })));
+        Add(Ui.Setting("Shortcut Ctrl + Alt + F", "Shows or hides the counter without leaving the game.",
+            Ui.Switch(o.Hotkey, v => { o.Hotkey = v; SaveOverlay(); Rebuild(); }), divider: false));
+
+        Section("WHAT IT SHOWS");
+        var chips = new WrapPanel();
+        foreach (var (key, label) in OverlayMetric.All)
+        {
+            var chip = new System.Windows.Controls.Primitives.ToggleButton
+            {
+                IsChecked = o.Metrics.Contains(key), Content = label, Margin = new Thickness(0, 0, 8, 8),
+                Cursor = System.Windows.Input.Cursors.Hand, Template = BatteryPage.ChipTemplate(),
+            };
+            chip.Click += (_, _) =>
+            {
+                o.Metrics.Remove(key);
+                if (chip.IsChecked == true) o.Metrics.Add(key);
+                o.Metrics = OverlayMetric.All.Select(m => m.Key).Where(o.Metrics.Contains).ToList();
+                SaveOverlay();
+                Rebuild();
+            };
+            chips.Children.Add(chip);
+        }
+        Add(chips);
+        Add(Ui.Text("CPU temperature is not shown: Windows only exposes it through a low-level driver, and ELARA does not install drivers.", "Muted", new Thickness(0, 6, 0, 0)));
+
+        if (FrameMonitor.State == FrameState.NeedsAccess)
+        {
+            Section("PERMISSION");
+            Add(Ui.Setting("Allow FPS measurement",
+                "Windows only shares frame events with administrators and the \"Performance Log Users\" group, the same access the Xbox Game Bar asks for. ELARA adds your account once; sign out and back in afterwards.",
+                Ui.Primary("Allow", async () =>
+                {
+                    if (MainWindow.Current is not { } w) return;
+                    if (!await w.ConfirmAsync("Allow FPS measurement?", "Windows will ask for administrator permission to add your account to Performance Log Users. Then sign out and back in.", "Allow")) return;
+                    var ok = FrameMonitor.RequestAccess();
+                    Notifications.Post("FPS & Games", ok ? "Access granted" : "Access not granted", ok ? "Sign out and back in to start measuring FPS." : "Administrator permission was not given.");
+                }), Support.Partial, divider: false));
+        }
+
+        Add(Ui.Text("Works in borderless and windowed games. Games in exclusive fullscreen draw over every window; switch them to borderless to see the counter. ELARA only reads Windows' frame events and never touches the game, so anti-cheat systems are not involved.",
+            "Muted", new Thickness(0, 14, 0, 0)));
+    }
 
     protected override void Build()
     {
+        BuildOverlay();
         var profile = Ui.Stack(Ui.Text("GAMING PROFILE", "Label"), Ui.Text("Everything below in its fastest position", "PageTitle", new Thickness(0, 8, 0, 0)),
             Ui.Text("Game Mode on, background recording off, mouse acceleration off, optimizations for windowed games on, and the fastest power plan on this PC.", "Muted", new Thickness(0, 6, 0, 16)));
         var row = Ui.Row(
@@ -184,8 +298,7 @@ public sealed class FpsPage : PageBase
         var hags = Performance.GpuScheduling;
         Add(Ui.Setting("Hardware-accelerated GPU scheduling", hags switch { true => "On. Changed in Windows graphics settings; needs a restart.", false => "Off. Can lower latency on recent GPUs; changed in Windows graphics settings.", _ => "Not reported by this GPU driver." },
             Ui.Ghost("Graphics settings", () => Process.Start(new ProcessStartInfo("ms-settings:display-advancedgraphics") { UseShellExecute = true })), Support.External));
-        Add(Ui.Setting("FPS counter in games", "Xbox Game Bar shows FPS, CPU and GPU in any game: press Windows + G and pin the Performance widget.",
-            Ui.Ghost("Game Bar settings", () => Process.Start(new ProcessStartInfo("ms-settings:gaming-gamebar") { UseShellExecute = true })), Support.External));
+
 
         Section("MORE FPS WITH WINUTIL");
         Add(Ui.Setting("Gaming tweaks", "Selects WinUtil's tweaks that help games: visual effects for performance, background apps off, services to manual and more.",

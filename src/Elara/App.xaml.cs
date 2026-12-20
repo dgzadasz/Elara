@@ -24,6 +24,7 @@ public partial class App : Application
 
         StartMinimized = Has("--minimized");
         CaptureDir = Arg("--capture");
+        if (Arg("--frames-test") is { } framesOut) { File.WriteAllText(framesOut, Elara.Core.GameStatsTest.Run()); Shutdown(0); return; }
         ForcedLanguage = Arg("--lang");
 
         // the same executable is the app, its installer, its updater and its uninstaller
@@ -176,6 +177,7 @@ public partial class App : Application
     protected override void OnExit(ExitEventArgs e)
     {
         Log.Info("ELARA closing");
+        Elara.Core.FrameMonitor.Shutdown();
         _single?.Dispose();
         base.OnExit(e);
     }

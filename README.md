@@ -54,6 +54,7 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 ### Desempenho
 
 - **Otimização:** usa o [WinUtil do Chris Titus Tech](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`). Você escolhe os ajustes ou uma predefinição (Mínimo, Padrão, Avançado, Gamer) e o ELARA roda o WinUtil com essa seleção, como administrador e com ponto de restauração antes.
+- **Contador de FPS:** overlay por cima dos jogos com FPS, tempo de quadro, 1% low, CPU, GPU, temperatura da GPU, VRAM e RAM. Você escolhe o canto, o que aparece e se fica só nos jogos ou sempre. Ctrl + Alt + F esconde e mostra.
 - **FPS e Jogos:** perfil gamer em um clique, Modo de Jogo, gravação em segundo plano, otimizações para jogos em janela, aceleração do mouse e plano de energia. Tudo pode ser restaurado.
 
 ### Idiomas
@@ -147,6 +148,7 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 ### Performance
 
 - **Optimization:** runs [Chris Titus Tech's WinUtil](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`) with the tweaks or preset (Minimal, Standard, Advanced, Gaming) you pick, as administrator, with a restore point first.
+- **FPS counter:** in-game overlay with FPS, frame time, 1% low, CPU, GPU, GPU temperature, VRAM and RAM. Pick the corner, what it shows and whether it appears only in games. Ctrl + Alt + F toggles it.
 - **FPS & Games:** one-click gaming profile, Game Mode, background recording, windowed game optimizations, mouse acceleration and power plan. Everything can be restored.
 
 ### Languages

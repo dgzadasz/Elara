@@ -475,7 +475,7 @@ public sealed class BatteryPage : PageBase
         Add(row);
     }
 
-    static ControlTemplate ChipTemplate()
+    internal static ControlTemplate ChipTemplate()
     {
         var t = new ControlTemplate(typeof(System.Windows.Controls.Primitives.ToggleButton));
         var b = new FrameworkElementFactory(typeof(Border), "b");
