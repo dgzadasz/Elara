@@ -458,6 +458,8 @@
  "Game Mode": "Modo de Jogo",
  "Game Mode on, background recording off, mouse acceleration off, optimizations for windowed games on, and the fastest power plan on this PC.": "Modo de Jogo ligado, gravação em segundo plano desligada, aceleração do mouse desligada, otimizações para jogos em janela ligadas e o plano de energia mais rápido deste PC.",
  "Game controller test": "Teste do controle",
+ "Games and fullscreen": "Jogos e tela cheia",
+ "Games and fullscreen shows it over any game, and over any app in fullscreen, like VALORANT, a video or a browser. If a game in exclusive fullscreen hides it, switch that game to borderless or windowed fullscreen.": "Jogos e tela cheia mostra o contador em qualquer jogo e em qualquer app em tela cheia, como o VALORANT, um vídeo ou o navegador. Se um jogo em tela cheia exclusiva esconder o contador, mude o jogo para janela sem bordas ou janela em tela cheia.",
  "Games, videos and presentations get the whole PC.": "Jogos, vídeos e apresentações ficam com o PC todo.",
  "Gaming": "Gamer",
  "Gaming mice and keyboards are configured by Piper (libratbag) on Linux.": "No Linux, mouses e teclados gamer são configurados pelo Piper (libratbag).",

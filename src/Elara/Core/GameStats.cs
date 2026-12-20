@@ -22,7 +22,9 @@ public static class FrameMonitor
     static readonly Guid Dxgi = new("CA11C036-0102-4A2D-A6AD-F03CFED5D3C9");
     static readonly Guid D3D9 = new("783ACA0A-790E-4D7F-8451-AA850511C6B9");
     static readonly Guid DxgKrnl = new("802EC45A-1E99-4B83-9920-87C98277BA9D");
-    const string SessionName = "ElaraFrames";
+    const string SessionPrefix = "ElaraFrames";
+    // one session per running copy, so a second ELARA (or a test run) never stops another one's
+    static readonly string SessionName = $"{SessionPrefix}-{Environment.ProcessId}";
 
     sealed class Track
     {
@@ -65,13 +67,25 @@ public static class FrameMonitor
 
     public static void Shutdown() { _users = 0; Stop(); }
 
+    static bool ProcessAlive(int pid)
+    {
+        try { return !System.Diagnostics.Process.GetProcessById(pid).HasExited; } catch { return false; }
+    }
+
     static void Start()
     {
         if (_session is not null) return;
         try
         {
             // a session left behind by a crash keeps the name busy
-            try { TraceEventSession.GetActiveSession(SessionName)?.Stop(true); } catch { }
+            try
+            {
+                // sessions left behind by a crash keep running; stop those whose ELARA is gone
+                foreach (var name in TraceEventSession.GetActiveSessionNames().Where(n => n.StartsWith(SessionPrefix + "-")))
+                    if (!int.TryParse(name[(SessionPrefix.Length + 1)..], out var owner) || !ProcessAlive(owner))
+                        TraceEventSession.GetActiveSession(name)?.Stop(true);
+            }
+            catch { }
             var s = new TraceEventSession(SessionName) { StopOnDispose = true, BufferSizeMB = 8 };
             s.EnableProvider(Dxgi, TraceEventLevel.Informational, ulong.MaxValue, new TraceEventProviderOptions { EventIDsToEnable = [42, 55] });
             s.EnableProvider(D3D9, TraceEventLevel.Informational, ulong.MaxValue, new TraceEventProviderOptions { EventIDsToEnable = [1] });

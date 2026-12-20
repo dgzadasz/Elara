@@ -221,14 +221,16 @@ public static class GameOverlay
         bool excluded = name is null || NotGames.Contains(name) || pid == Environment.ProcessId;
         bool fullscreen = IsFullscreen(fg);
         bool isGame = !excluded && (frames is { Fps: >= 10 } || (FrameMonitor.State != FrameState.Running && fullscreen));
-        if (!isGame && frames is not null && excluded) frames = null;
+        // any app in fullscreen counts too (games, videos, browsers), except ELARA itself and the desktop
+        bool fullscreenApp = fullscreen && name is not null && pid != Environment.ProcessId && name is not ("explorer" or "dwm" or "LockApp" or "SearchHost" or "StartMenuExperienceHost" or "ShellExperienceHost");
+        if (!isGame && frames is not null && excluded && !fullscreenApp) frames = null;
 
-        var snap = new OverlaySnapshot(frames, isGame ? frames?.Process ?? name : null, SystemStats.Cpu, SystemStats.RamUsed, GpuMonitor.Usage, GpuMonitor.Temperature, GpuMonitor.VramUsedGb);
+        var snap = new OverlaySnapshot(frames, isGame || fullscreenApp ? frames?.Process ?? name : null, SystemStats.Cpu, SystemStats.RamUsed, GpuMonitor.Usage, GpuMonitor.Temperature, GpuMonitor.VramUsedGb);
         Sampled?.Invoke(snap);
 
         if (_window is null || _view is null) return;
         var s = Settings;
-        bool show = s.Enabled && !_hiddenByHotkey && (!s.OnlyInGames || isGame);
+        bool show = s.Enabled && !_hiddenByHotkey && (!s.OnlyInGames || isGame || fullscreenApp);
         if (!show)
         {
             if (_window.Visibility == Visibility.Visible) _window.Visibility = Visibility.Hidden;
@@ -270,6 +272,48 @@ public static class GameOverlay
         var m = mi.rcMonitor;
         return rc.Left <= m.Left && rc.Top <= m.Top && rc.Right >= m.Right && rc.Bottom >= m.Bottom;
     }
+
+    /// <summary>elara --overlay-test &lt;folder&gt;: turns the overlay on for a few seconds, then logs what it saw and saves a screenshot.</summary>
+    public static void SelfTest(string outDir)
+    {
+        Directory.CreateDirectory(outDir);
+        AppSettings.Current.Overlay = new OverlaySettings { Enabled = true };
+        Apply();
+        var t = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        t.Tick += (_, _) =>
+        {
+            t.Stop();
+            var fg = GetForegroundWindow();
+            GetWindowThreadProcessId(fg, out var pid);
+            string name = "?";
+            try { name = Process.GetProcessById((int)pid).ProcessName; } catch { }
+            var hwnd = _window is null ? IntPtr.Zero : new WindowInteropHelper(_window).Handle;
+            GetWindowRect(hwnd, out var r);
+            var lines = new List<string>
+            {
+                $"foreground {name}, fullscreen {IsFullscreen(fg)}, frame monitor {FrameMonitor.State}, fps {(pid > 0 ? FrameMonitor.For((int)pid)?.Fps.ToString("0") : null) ?? "-"}",
+                $"overlay visible {_window?.Visibility}, rect {r.Left},{r.Top} {r.Right - r.Left}x{r.Bottom - r.Top}",
+            };
+            int idx = 0, ownIdx = -1, fgIdx = -1;
+            for (var w = GetTopWindow(IntPtr.Zero); w != IntPtr.Zero && idx < 2000; w = GetNextWindow(w, 2), idx++)
+            {
+                if (w == hwnd) ownIdx = idx;
+                if (w == fg) fgIdx = idx;
+            }
+            lines.Add($"z-order: overlay #{ownIdx}, game #{fgIdx}; game exstyle 0x{GetWindowLong(fg, -20):X}, overlay exstyle 0x{GetWindowLong(hwnd, -20):X}");
+            var cls = new System.Text.StringBuilder(64); GetClassName(fg, cls, 64);
+            lines.Add($"game class {cls}, game rect {GetRectText(fg)}");
+            try { Elara.Deskspace.AnimatedWallpaper.SaveScreen(Path.Combine(outDir, "screen.png")); } catch (Exception ex) { lines.Add("screen failed: " + ex.Message); }
+            File.WriteAllLines(Path.Combine(outDir, "overlay.txt"), lines);
+            Shutdown();
+            Application.Current.Shutdown(0);
+        };
+        t.Start();
+    }
+
+    static string GetRectText(IntPtr h) { GetWindowRect(h, out var r); return $"{r.Left},{r.Top} {r.Right - r.Left}x{r.Bottom - r.Top}"; }
+    [DllImport("user32.dll")] static extern IntPtr GetTopWindow(IntPtr h);
+    [DllImport("user32.dll", EntryPoint = "GetWindow")] static extern IntPtr GetNextWindow(IntPtr h, uint cmd);
 
     // ---- Ctrl+Alt+F shows or hides the overlay -----------------------------------------
 

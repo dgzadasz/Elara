@@ -182,8 +182,8 @@ public sealed class FpsPage : PageBase
         Section("OVERLAY");
         Add(Ui.Setting("Show the FPS counter", o.Hotkey ? "Ctrl + Alt + F hides and shows it at any time, also inside games." : "A small panel above your games. It never takes clicks or focus.",
             Ui.Switch(o.Enabled, v => { o.Enabled = v; SaveOverlay(); })));
-        Add(Ui.Setting("When", "Only in games appears when a game is in front and drawing frames.",
-            Ui.Segments(["Only in games", "Always"], o.OnlyInGames ? 0 : 1, i => { o.OnlyInGames = i == 0; SaveOverlay(); })));
+        Add(Ui.Setting("When", "Games and fullscreen shows it over any game, and over any app in fullscreen, like VALORANT, a video or a browser. If a game in exclusive fullscreen hides it, switch that game to borderless or windowed fullscreen.",
+            Ui.Segments(["Games and fullscreen", "Always"], o.OnlyInGames ? 0 : 1, i => { o.OnlyInGames = i == 0; SaveOverlay(); })));
         Add(Ui.Setting("Position", "Corner of the screen the game is on.",
             Ui.Segments(["Top left", "Top right", "Bottom left", "Bottom right"], o.Corner, i => { o.Corner = i; SaveOverlay(); Rebuild(); })));
         Add(Ui.Setting("Layout", "",

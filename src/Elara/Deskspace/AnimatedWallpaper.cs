@@ -109,7 +109,7 @@ public static class AnimatedWallpaper
         t.Start();
     }
 
-    static void SaveScreen(string path)
+    internal static void SaveScreen(string path)
     {
         int x = GetSystemMetrics(76), y = GetSystemMetrics(77), w = GetSystemMetrics(78), h = GetSystemMetrics(79);
         var screen = GetDC(IntPtr.Zero);

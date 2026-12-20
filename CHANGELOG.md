@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.5.1
+
+**Contador de FPS**
+
+- A opção "Só em jogos" virou **Jogos e tela cheia**: o contador aparece em qualquer jogo e em qualquer app em tela cheia (vídeos, navegador e outros).
+- Dica na tela FPS e Jogos: jogos em tela cheia exclusiva (como o VALORANT com resolução esticada) passam por cima de qualquer janela; use janela sem bordas ou janela em tela cheia no jogo para ver o contador.
+- Duas cópias do ELARA abertas ao mesmo tempo não derrubam mais a medição de FPS uma da outra.
+
+**English**
+
+- The FPS counter now shows over any game and any fullscreen app. Exclusive fullscreen games draw over every window, so use borderless or windowed fullscreen to see it there.
+- Two running copies of ELARA no longer stop each other's frame measurement.
+
 ## 0.5.0
 
 **Papel de parede animado (Windows)**

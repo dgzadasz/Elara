@@ -950,3 +950,7 @@ PT.update({
     "Video wallpapers you subscribed to on Steam. Scene and web wallpapers only run inside Wallpaper Engine.": "Papéis de parede em vídeo que você assinou na Steam. Os do tipo cena e web só rodam dentro do Wallpaper Engine.",
 })
 PT.update({"Preparing video": "Preparando o vídeo", "Could not use this video": "Não foi possível usar este vídeo"})
+PT.update({
+    "Games and fullscreen": "Jogos e tela cheia",
+    "Games and fullscreen shows it over any game, and over any app in fullscreen, like VALORANT, a video or a browser. If a game in exclusive fullscreen hides it, switch that game to borderless or windowed fullscreen.": "Jogos e tela cheia mostra o contador em qualquer jogo e em qualquer app em tela cheia, como o VALORANT, um vídeo ou o navegador. Se um jogo em tela cheia exclusiva esconder o contador, mude o jogo para janela sem bordas ou janela em tela cheia.",
+})

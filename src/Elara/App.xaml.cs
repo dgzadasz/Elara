@@ -41,6 +41,12 @@ public partial class App : Application
             Elara.Deskspace.AnimatedWallpaper.SelfTest(wallVideo, Arg("--out") ?? Path.GetTempPath());
             return;
         }
+        if (Arg("--overlay-test") is { } overlayOut)
+        {
+            ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            Elara.Widgets.GameOverlay.SelfTest(overlayOut);
+            return;
+        }
         if (Arg("--convert-test") is { } convIn)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
