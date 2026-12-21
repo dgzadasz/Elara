@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         new("Performance", "\uEC4A",
         [
             new("optimization", "Optimization", _ => new OptimizationPage()),
+            new("monitor", "System Monitor", _ => new SystemMonitorPage()),
             new("fps", "FPS & Games", _ => new FpsPage()),
         ]),
         new("Community", "\uE716",
@@ -134,7 +135,8 @@ public partial class MainWindow : Window
                 Motion.Animate(RootScale, ScaleTransform.ScaleXProperty, 1, 480, 0, 0.985);
                 Motion.Animate(RootScale, ScaleTransform.ScaleYProperty, 1, 480, 0, 0.985);
             }
-            Navigate("overview");
+            var last = AppSettings.Current.LastPage;
+            Navigate(App.CaptureDir is null && last is not null && Navigation.Any(g => g.Items.Any(i => i.Key == last)) ? last : "overview");
             if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Stretched.Apply(); }
             await DeviceService.ScanAsync();
             _poll.Start();
@@ -237,6 +239,7 @@ public partial class MainWindow : Window
         if (create is null) return;
 
         CurrentKey = key;
+        if (App.CaptureDir is null && !Hidden.ContainsKey(key) && AppSettings.Current.LastPage != key) { AppSettings.Current.LastPage = key; AppSettings.Current.Save(); }
         Crumb.Text = string.Join("  /  ", crumb.Split("  /  ", StringSplitOptions.RemoveEmptyEntries).Select(Loc.T));
 
         // sync sidebar: select the item and open its group
@@ -355,8 +358,35 @@ public partial class MainWindow : Window
         Overlay.BeginAnimation(OpacityProperty, a);
     }
 
+    // ---- global search (Ctrl+K) ---------------------------------------------------
+
+    public void OpenSearch()
+    {
+        var pages = Navigation.SelectMany(g => g.Items.Select(i => new SearchHit(
+            g.Items.Length == 1 ? Loc.T(i.Label) : $"{Loc.T(i.Label)}", g.Items.Length == 1 ? Loc.T("Page") : Loc.T("Page"), g.Glyph, i.Key))).ToList();
+        // a page with the same name in two groups (Themes, Widgets) shows its group
+        foreach (var dup in pages.GroupBy(p => p.Title).Where(x => x.Count() > 1).SelectMany(x => x).ToList())
+        {
+            var g = Navigation.First(n => n.Items.Any(i => i.Key == dup.PageKey));
+            pages[pages.IndexOf(dup)] = dup with { Title = $"{dup.Title} · {Loc.T(g.Label)}" };
+        }
+        var palette = new SearchPalette(pages, hit =>
+        {
+            CloseOverlay();
+            Navigate(hit.PageKey, hit.Arg);
+        });
+        Loc.Watch(palette);
+        ShowOverlay(palette);
+    }
+
     protected override void OnPreviewKeyDown(KeyEventArgs e)
     {
+        if (e.Key == Key.K && Keyboard.Modifiers == ModifierKeys.Control && Overlay.Visibility != Visibility.Visible)
+        {
+            OpenSearch();
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Escape && Overlay.Visibility == Visibility.Visible)
         {
             _onOverlayDismiss?.Invoke();
@@ -407,7 +437,33 @@ public partial class MainWindow : Window
             using var fs = File.Create(Path.Combine(dir, key + ".png"));
             enc.Save(fs);
         }
+        // the search palette, with a query typed in
+        Navigate("overview");
+        await Task.Delay(800);
+        OpenSearch();
+        await Task.Delay(300);
+        if (OverlayHost.Content is SearchPalette sp && FindChild<TextBox>(sp) is { } tb) tb.Text = "mon";
+        await Task.Delay(700);
+        {
+            var rtb = new RenderTargetBitmap((int)(ActualWidth * 1.5), (int)(ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32);
+            rtb.Render((Visual)Content);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(rtb));
+            using var fs = File.Create(Path.Combine(dir, "search.png"));
+            enc.Save(fs);
+        }
         Application.Current.Shutdown();
+    }
+
+    static T? FindChild<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is T t) return t;
+            if (FindChild<T>(c) is { } found) return found;
+        }
+        return null;
     }
 
     static ScrollViewer? FindScroll(DependencyObject root)
@@ -420,6 +476,8 @@ public partial class MainWindow : Window
         }
         return null;
     }
+
+    void Search_Click(object sender, RoutedEventArgs e) => OpenSearch();
 
     void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     void Maximize_Click(object sender, RoutedEventArgs e) =>

@@ -50,6 +50,27 @@
                 <TextBlock x:Name="VersionText" Margin="15,4,0,0" FontSize="11" Foreground="{StaticResource FaintBrush}"/>
             </StackPanel>
 
+            <Button DockPanel.Dock="Top" Click="Search_Click" Cursor="Hand" Margin="0,0,0,18" Focusable="False">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="b" Background="#0DFFFFFF" BorderBrush="#12FFFFFF" BorderThickness="1" CornerRadius="18" Padding="14,9">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Background="#12FFFFFF" CornerRadius="7" Padding="7,2">
+                                    <TextBlock Text="Ctrl K" FontSize="10.5" Foreground="{StaticResource MutedBrush}"/>
+                                </Border>
+                                <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="13" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text="Search" Margin="11,0,0,0" FontSize="13" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="b" Property="Background" Value="#18FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+
             <ScrollViewer VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
                 <Grid x:Name="NavHost">
                     <Border x:Name="NavIndicator" VerticalAlignment="Top" Height="36" CornerRadius="18"

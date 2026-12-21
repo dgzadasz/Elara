@@ -14,18 +14,80 @@ public sealed class OverviewPage : PageBase
 {
     public OverviewPage() : base("YOUR WINDOWS. YOUR EXPERIENCE.", Greeting(), "") => Build();
 
-    static string Greeting() => DateTime.Now.Hour switch
+    /// <summary>The Home's sections, in the order and with the visibility the user picked.</summary>
+    public static readonly (string Id, string Name)[] Sections =
+    [
+        ("hero", "Desktop"),
+        ("stats", "Summary"),
+        ("people", "Devices and activity"),
+        ("system", "This PC"),
+        ("modules", "Modules"),
+    ];
+
+    static string Greeting()
     {
-        < 5 => "Good night.",
-        < 12 => "Good morning.",
-        < 18 => "Good afternoon.",
-        _ => "Good evening.",
-    };
+        var hello = DateTime.Now.Hour switch { < 5 => "Good night", < 12 => "Good morning", < 18 => "Good afternoon", _ => "Good evening" };
+        var name = FirstName();
+        return name is null ? Loc.T(hello + ".") : string.Format(Loc.T(hello + ", {0}."), name);
+    }
+
+    /// <summary>First name from the Windows account (display name when there is one), nothing sent anywhere.</summary>
+    static string? FirstName()
+    {
+        try
+        {
+            var sb = new System.Text.StringBuilder(256);
+            uint size = 256;
+            var full = GetUserNameEx(3, sb, ref size) && sb.Length > 0 ? sb.ToString() : Environment.UserName;
+            var first = full.Split(' ', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
+            return string.IsNullOrWhiteSpace(first) ? null : char.ToUpper(first[0]) + first[1..];
+        }
+        catch { return null; }
+    }
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    struct MemStatus { public uint Length, Load; public ulong Total, Avail, TotalPage, AvailPage, TotalVirtual, AvailVirtual, AvailExtended; }
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref MemStatus m);
+
+    [System.Runtime.InteropServices.DllImport("secur32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern bool GetUserNameEx(int format, System.Text.StringBuilder name, ref uint size);
+
+    static List<string> Order()
+    {
+        var saved = AppSettings.Current.HomeOrder.Where(id => Sections.Any(x => x.Id == id)).ToList();
+        saved.AddRange(Sections.Select(x => x.Id).Where(id => !saved.Contains(id)));
+        return saved;
+    }
 
     protected override void OnShown() => DeviceService.Changed += Rebuild;
     protected override void OnHidden() => DeviceService.Changed -= Rebuild;
 
     protected override void Build()
+    {
+        var hidden = AppSettings.Current.HomeHidden;
+        bool first = true;
+        foreach (var id in Order())
+        {
+            if (hidden.Contains(id)) continue;
+            if (!first) Add(Blocks.Divider(40, 32));
+            first = false;
+            switch (id)
+            {
+                case "hero": BuildHero(); break;
+                case "stats": BuildStats(); break;
+                case "people": BuildPeople(); break;
+                case "system": BuildSystem(); break;
+                case "modules": BuildModules(); break;
+            }
+        }
+        var customize = new Button { Content = Loc.T("Customize Home") + "  \u2192", Style = Ui.Res<Style>("LinkButton") };
+        customize.Click += (_, _) => Customize();
+        customize.HorizontalAlignment = HorizontalAlignment.Left;
+        customize.Margin = new Thickness(0, 40, 0, 0);
+        Add(customize);
+    }
+
+    void BuildHero()
     {
         var devices = Peripherals();
         var mode = Modes.Active;
@@ -57,9 +119,13 @@ public sealed class OverviewPage : PageBase
         Grid.SetColumn(preview, 1);
         hero.Children.Add(preview);
         Add(hero);
+    }
 
-        Add(Blocks.Divider(48, 32));
-
+    void BuildStats()
+    {
+        var devices = Peripherals();
+        var mode = Modes.Active;
+        var widgets = AppSettings.Current.Widgets.Count;
         var lowest = devices.Where(d => d.Battery?.Percent is not null).OrderBy(d => d.Battery!.Percent).FirstOrDefault();
         var sys = BatteryMonitor.SystemBattery();
         Add(Blocks.StatStrip(
@@ -67,9 +133,11 @@ public sealed class OverviewPage : PageBase
             ("WIDGETS", widgets.ToString(), widgets == 0 ? "Desktop is clean" : "Live on the desktop"),
             ("PERIPHERALS", DeviceService.LastScan is null ? "…" : devices.Count.ToString(), $"{DeviceService.Devices.Count} devices detected"),
             ("BATTERY", lowest?.BatteryLabel ?? sys?.Label ?? "—", lowest?.Name ?? (sys is not null ? "This PC" : "Nothing reports battery"))));
+    }
 
-        Add(Blocks.Divider(32, 40));
-
+    void BuildPeople()
+    {
+        var devices = Peripherals();
         // devices | activity
         var devList = new StackPanel();
         devList.Children.Add(Blocks.SectionHeader("Your devices", null, Link("All devices", "mydevices")));
@@ -84,9 +152,26 @@ public sealed class OverviewPage : PageBase
         if (items.Count == 0) activity.Children.Add(Ui.Text("Quiet so far. Theme changes, new devices and battery alerts appear here.", "Muted"));
 
         Add(Ui.Columns(64, (devList, 6), (activity, 5)));
+    }
 
-        Add(Blocks.Divider(40, 28));
+    void BuildSystem()
+    {
+        var mem = new MemStatus { Length = (uint)System.Runtime.InteropServices.Marshal.SizeOf<MemStatus>() };
+        GlobalMemoryStatusEx(ref mem);
+        double total = mem.Total / 1073741824.0, used = (mem.Total - mem.Avail) / 1073741824.0;
+        var drive = DriveInfo.GetDrives().FirstOrDefault(d => d.IsReady && d.Name.StartsWith(Path.GetPathRoot(Environment.SystemDirectory) ?? "C"));
+        var up = TimeSpan.FromMilliseconds(Environment.TickCount64);
+        Add(Blocks.SectionHeader("This PC", null, Link("System Monitor", "monitor")));
+        Add(Blocks.StatStrip(
+            ("WINDOWS", $"{SystemInfo.ProductName}", $"{SystemInfo.DisplayVersion} · build {SystemInfo.Build}"),
+            ("MEMORY", $"{mem.Load}%", $"{used:0.0} / {total:0.0} GB"),
+            ("DISK", drive is null ? "—" : $"{(drive.TotalSize - drive.TotalFreeSpace) * 100.0 / drive.TotalSize:0}%", drive is null ? "Not reported" : $"{drive.TotalFreeSpace / 1073741824.0:0} GB free on {drive.Name.TrimEnd('\\')}"),
+            ("UP FOR", up.TotalDays >= 1 ? $"{(int)up.TotalDays} d {up.Hours} h" : $"{up.Hours} h {up.Minutes} min", "Since Windows started")));
+    }
 
+    void BuildModules()
+    {
+        var widgets = AppSettings.Current.Widgets.Count;
         var modules = new WrapPanel();
         void Module(string name, bool? ok, string state)
         {
@@ -102,6 +187,43 @@ public sealed class OverviewPage : PageBase
         Module("Restore engine", true, $"{RestoreEngine.List().Count} restore points");
         Module("Updates", AppSettings.Current.AutoCheckUpdates ? true : null, UpdateManager.Available is null ? "up to date" : "update available");
         Add(Ui.Stack(Ui.Text("MODULES", "Label", new Thickness(0, 0, 0, 14)), modules));
+    }
+
+    void Customize()
+    {
+        var order = Order();
+        var hidden = AppSettings.Current.HomeHidden;
+        var list = new StackPanel();
+        void Render()
+        {
+            list.Children.Clear();
+            for (int i = 0; i < order.Count; i++)
+            {
+                var id = order[i];
+                int at = i;
+                var name = Sections.First(x => x.Id == id).Name;
+                var up = Ui.Ghost("\u2191", () => { if (at > 0) { (order[at - 1], order[at]) = (order[at], order[at - 1]); Save(); Render(); } });
+                var down = Ui.Ghost("\u2193", () => { if (at < order.Count - 1) { (order[at + 1], order[at]) = (order[at], order[at + 1]); Save(); Render(); } });
+                up.IsEnabled = at > 0; down.IsEnabled = at < order.Count - 1;
+                down.Margin = new Thickness(6, 0, 12, 0);
+                var sw = Ui.Switch(!hidden.Contains(id), v => { if (v) hidden.Remove(id); else if (!hidden.Contains(id)) hidden.Add(id); Save(); });
+                list.Children.Add(Ui.Setting(name, "", Ui.Row(up, down, sw), divider: at < order.Count - 1));
+            }
+        }
+        void Save()
+        {
+            AppSettings.Current.HomeOrder = [.. order];
+            AppSettings.Current.Save();
+        }
+        Render();
+        var panel = new Border
+        {
+            Style = Ui.Res<Style>("Surface"), Width = 560, Padding = new Thickness(30),
+            Child = Ui.Stack(Ui.Text("Customize Home", "H1"), Ui.Text("Choose what the Home shows and in which order.", "Muted", new Thickness(0, 6, 0, 18)), list,
+                Ui.Primary("Done", () => MainWindow.Current?.CloseOverlay()).Spaced(new Thickness(0, 22, 0, 0))),
+        };
+        Loc.Watch(panel);
+        MainWindow.Current?.ShowOverlay(panel, Rebuild);
     }
 
     internal static List<DeviceInfo> Peripherals() => DeviceService.Devices

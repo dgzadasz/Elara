@@ -968,3 +968,22 @@ PT.update({
     "Your monitor or graphics driver doesn't offer this resolution. Create it as a custom resolution in AMD Software, NVIDIA Control Panel or Intel Graphics.": "Seu monitor ou driver de vídeo não oferece esta resolução. Crie como resolução personalizada no AMD Software, no Painel de Controle da NVIDIA ou no Intel Graphics.",
     "Windows needs a restart for this resolution.": "O Windows precisa reiniciar para usar esta resolução.", "Windows refused the change (code {0}).": "O Windows recusou a mudança (código {0}).",
 })
+# 2.0 phase 1: search, home, system monitor
+PT.update({
+    "Search": "Pesquisar", "Enter opens  ·  ↑ ↓ move  ·  Esc closes": "Enter abre  ·  ↑ ↓ navega  ·  Esc fecha", "Nothing found.": "Nada encontrado.",
+    "Page": "Página", "Theme": "Tema",
+    "Good night.": "Boa noite.", "Good morning.": "Bom dia.", "Good afternoon.": "Boa tarde.", "Good evening.": "Boa noite.",
+    "Good night, {0}.": "Boa noite, {0}.", "Good morning, {0}.": "Bom dia, {0}.", "Good afternoon, {0}.": "Boa tarde, {0}.", "Good evening, {0}.": "Boa noite, {0}.",
+    "Desktop": "Área de trabalho", "Summary": "Resumo", "Devices and activity": "Dispositivos e atividade", "This PC": "Este PC", "Modules": "Módulos",
+    "Customize Home": "Personalizar a Home", "Choose what the Home shows and in which order.": "Escolha o que a Home mostra e em que ordem.", "Done": "Pronto",
+    "WINDOWS": "WINDOWS", "MEMORY": "MEMÓRIA", "DISK": "DISCO", "UP FOR": "LIGADO HÁ", "Since Windows started": "Desde que o Windows iniciou", "Not reported": "Não informado",
+    "System Monitor": "Monitor do sistema",
+    "What your PC is doing right now, read live from Windows. It only measures while this page is open.": "O que o seu PC está fazendo agora, lido ao vivo do Windows. Só mede enquanto esta página está aberta.",
+    "Detailed": "Detalhado", "threads": "threads", "Temperature not reported": "Temperatura não informada",
+    "PROCESSOR": "PROCESSADOR", "Model": "Modelo", "Usage": "Uso", "Frequency": "Frequência", "Logical processors": "Processadores lógicos", "Temperature": "Temperatura",
+    "Windows doesn't expose it without a kernel driver, which ELARA doesn't install.": "O Windows não informa sem um driver de kernel, e o ELARA não instala drivers.",
+    "Dedicated memory": "Memória dedicada", "Not reported by this driver": "Não informada por este driver",
+    "In use": "Em uso", "Available": "Disponível", "Installed": "Instalada", "STORAGE": "ARMAZENAMENTO", "Activity": "Atividade", "Read": "Leitura", "Write": "Gravação",
+    "{0} free of {1}": "{0} livres de {1}", "SYSTEM": "SISTEMA", "Up for": "Ligado há", "Processes": "Processos", "Computer": "Computador", "build": "build",
+    "{0} d {1} h {2} min": "{0} d {1} h {2} min", "{0} h {1} min": "{0} h {1} min",
+})
