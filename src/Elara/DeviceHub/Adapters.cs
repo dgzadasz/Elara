@@ -174,12 +174,13 @@ public static class DeviceProfiles
     {
         var h = AppSettings.Current.ConnectionHistory;
         var now = DateTime.Now;
-        foreach (var d in disconnected) h.Insert(0, new ConnectionEvent(now, d.Key, d.Name, d.CategoryLabel, false));
+        foreach (var d in disconnected) { h.Insert(0, new ConnectionEvent(now, d.Key, d.Name, d.CategoryLabel, false)); Automations.DeviceChanged(d, false); }
         foreach (var d in connected)
         {
             h.Insert(0, new ConnectionEvent(now, d.Key, d.Name, d.CategoryLabel, true));
             if (For(d.Key) is { AutoApply: true } p && Apply(p) > 0)
                 Notifications.Post("Device Hub", "Device profile applied", d.Name);
+            Automations.DeviceChanged(d, true);
         }
         if (h.Count > 300) h.RemoveRange(300, h.Count - 300);
         AppSettings.Current.Save();

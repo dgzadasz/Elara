@@ -47,6 +47,11 @@ public partial class MainWindow : Window
             new("monitor", "System Monitor", _ => new SystemMonitorPage()),
             new("fps", "FPS & Games", _ => new FpsPage()),
         ]),
+        new("Automation", "\uE945",
+        [
+            new("profiles", "Profiles", _ => new ProfilesPage()),
+            new("automations", "Automations", _ => new AutomationsPage()),
+        ]),
         new("Community", "\uE716",
         [
             new("community-themes", "Themes", _ => new CommunityThemesPage()),
@@ -139,7 +144,7 @@ public partial class MainWindow : Window
             }
             var last = AppSettings.Current.LastPage;
             Navigate(App.CaptureDir is null && last is not null && Navigation.Any(g => g.Items.Any(i => i.Key == last)) ? last : "overview");
-            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Elara.Deskspace.WallpaperRotation.Apply(); Stretched.Apply(); }
+            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Elara.Deskspace.WallpaperRotation.Apply(); Stretched.Apply(); Automations.Start(); }
             await DeviceService.ScanAsync();
             _poll.Start();
             if (App.CaptureDir is not null) { await CaptureAll(App.CaptureDir); return; }
@@ -295,6 +300,7 @@ public partial class MainWindow : Window
 
     void ShowToast(ElaraNotification n)
     {
+        if (AppSettings.Current.Quiet && n.Source != "Profiles") return;
         ToastTitle.Text = Loc.T(n.Title);
         ToastText.Text = Loc.T(n.Message);
         Motion.Animate(Toast, OpacityProperty, 1, 200);
@@ -452,6 +458,20 @@ public partial class MainWindow : Window
             var enc = new PngBitmapEncoder();
             enc.Frames.Add(BitmapFrame.Create(rtb));
             using var fs = File.Create(Path.Combine(dir, "search.png"));
+            enc.Save(fs);
+        }
+        // the automation editor
+        CloseOverlay();
+        Navigate("automations");
+        await Task.Delay(600);
+        if (PageHost.Content is AutomationsPage ap) ap.OpenNew();
+        await Task.Delay(800);
+        {
+            var rtb = new RenderTargetBitmap((int)(ActualWidth * 1.5), (int)(ActualHeight * 1.5), 144, 144, PixelFormats.Pbgra32);
+            rtb.Render((Visual)Content);
+            var enc = new PngBitmapEncoder();
+            enc.Frames.Add(BitmapFrame.Create(rtb));
+            using var fs = File.Create(Path.Combine(dir, "automation-editor.png"));
             enc.Save(fs);
         }
         Application.Current.Shutdown();

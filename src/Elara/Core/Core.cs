@@ -96,6 +96,11 @@ public sealed class AppSettings
     public Elara.Widgets.OverlaySettings Overlay { get; set; } = new();
     public StretchedSettings Stretched { get; set; } = new();
     public string? LastPage { get; set; }
+    public List<ElaraProfile> Profiles { get; set; } = [];
+    public string? ActiveProfile { get; set; }
+    public bool Quiet { get; set; }
+    public List<Automation> Automations { get; set; } = [];
+    public List<AutomationRun> AutomationHistory { get; set; } = [];
     public List<Elara.Deskspace.DesktopSetup> Setups { get; set; } = [];
     public string? ActiveSetup { get; set; }
     public Elara.Deskspace.RotationSettings Rotation { get; set; } = new();

@@ -42,6 +42,7 @@ public partial class App : Application
             return;
         }
         if (Arg("--stretch-test") is { } stretchOut) { File.WriteAllText(stretchOut, Elara.Core.Stretched.SelfTest()); Shutdown(0); return; }
+        if (Arg("--automation-test") is { } autoOut) { File.WriteAllText(autoOut, Elara.Core.Automations.SelfTest()); Shutdown(0); return; }
         if (Arg("--device-test") is { } devOut) { File.WriteAllText(devOut, Elara.DeviceHub.DeviceProfiles.SelfTest()); Shutdown(0); return; }
         if (Arg("--setup-test") is { } setupOut) { File.WriteAllText(setupOut, Elara.Deskspace.Setups.SelfTest()); Shutdown(0); return; }
         if (Arg("--overlay-test") is { } overlayOut)
