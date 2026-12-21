@@ -41,6 +41,7 @@ public partial class App : Application
             Elara.Deskspace.AnimatedWallpaper.SelfTest(wallVideo, Arg("--out") ?? Path.GetTempPath());
             return;
         }
+        if (Arg("--stretch-test") is { } stretchOut) { File.WriteAllText(stretchOut, Elara.Core.Stretched.SelfTest()); Shutdown(0); return; }
         if (Arg("--overlay-test") is { } overlayOut)
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;

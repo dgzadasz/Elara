@@ -92,6 +92,7 @@ public sealed class AppSettings
 
     // performance
     public Elara.Widgets.OverlaySettings Overlay { get; set; } = new();
+    public StretchedSettings Stretched { get; set; } = new();
     public List<string> WinUtilSelection { get; set; } = [];
     public bool WinUtilRestorePoint { get; set; } = true;
     public DateTime? WinUtilLastRun { get; set; }

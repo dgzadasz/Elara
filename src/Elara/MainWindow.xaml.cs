@@ -135,7 +135,7 @@ public partial class MainWindow : Window
                 Motion.Animate(RootScale, ScaleTransform.ScaleYProperty, 1, 480, 0, 0.985);
             }
             Navigate("overview");
-            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); }
+            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Stretched.Apply(); }
             await DeviceService.ScanAsync();
             _poll.Start();
             if (App.CaptureDir is not null) { await CaptureAll(App.CaptureDir); return; }
@@ -393,6 +393,11 @@ public partial class MainWindow : Window
             if (key == "device" && first is null) continue;
             Navigate(key, key == "device" ? first!.Key : null);
             await Task.Delay(1400);
+            if (double.TryParse(Environment.GetEnvironmentVariable("ELARA_CAPTURE_SCROLL"), out var scroll) && FindScroll(PageHost) is { } sv)
+            {
+                sv.ScrollToVerticalOffset(scroll);
+                await Task.Delay(400);
+            }
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
             const double scale = 1.5;
             var rtb = new RenderTargetBitmap((int)(Root.ActualWidth * scale), (int)(Root.ActualHeight * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);
@@ -403,6 +408,17 @@ public partial class MainWindow : Window
             enc.Save(fs);
         }
         Application.Current.Shutdown();
+    }
+
+    static ScrollViewer? FindScroll(DependencyObject root)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var c = VisualTreeHelper.GetChild(root, i);
+            if (c is ScrollViewer sv) return sv;
+            if (FindScroll(c) is { } found) return found;
+        }
+        return null;
     }
 
     void Minimize_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -427,6 +443,7 @@ public partial class MainWindow : Window
         WidgetHost.CloseAll();
         GameOverlay.Shutdown();
         Elara.Deskspace.AnimatedWallpaper.Shutdown();
+        Stretched.Shutdown();
         FrameMonitor.Shutdown();
         base.OnClosing(e);
     }

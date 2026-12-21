@@ -157,6 +157,56 @@ public sealed class FpsPage : PageBase
         GameOverlay.Apply();
     }
 
+    static readonly (string Name, string Process)[] StretchGames =
+    [
+        ("VALORANT", "VALORANT-Win64-Shipping"),
+        ("Counter-Strike 2", "cs2"),
+        ("Fortnite", "FortniteClient-Win64-Shipping"),
+        ("Apex Legends", "r5apex"),
+        ("Rainbow Six Siege", "RainbowSix"),
+        ("Call of Duty", "cod"),
+    ];
+
+    void BuildStretched()
+    {
+        var st = AppSettings.Current.Stretched;
+        var native = Stretched.Native();
+        var modes = Stretched.Modes().Where(m => m.Height <= native.Height && !(m.Width == native.Width && m.Height == native.Height)).ToList();
+        Section("STRETCHED RESOLUTION");
+        Add(Ui.Text("Play stretched in windowed fullscreen, so the FPS counter shows up. While the game runs, Windows switches to the resolution you pick, stretched to fill the screen, and goes back when the game closes. ELARA never touches the game, its files or its memory: it only changes the Windows resolution, like you would in Display settings. That is why it is safe with anti-cheats like Vanguard.", "Muted", new Thickness(2, 0, 0, 12)));
+
+        void SaveStretch() { AppSettings.Current.Save(); Stretched.Apply(); }
+
+        Add(Ui.Setting("Stretched resolution in games", Stretched.Active ? string.Format(Loc.T("On now for {0}."), Stretched.ActiveGame) : "Set the game to Windowed fullscreen (VALORANT: Video, General, Display mode).",
+            Ui.Switch(st.Enabled, v => { st.Enabled = v; SaveStretch(); Rebuild(); }, modes.Count > 0)));
+
+        var gameBox = new ComboBox { MinWidth = 260, ItemsSource = StretchGames.Select(g => g.Name).ToList() };
+        gameBox.SelectedIndex = Math.Max(0, Array.FindIndex(StretchGames, g => st.Games.Contains(g.Process, StringComparer.OrdinalIgnoreCase)));
+        gameBox.SelectionChanged += (_, _) => { st.Games = [StretchGames[gameBox.SelectedIndex].Process]; SaveStretch(); };
+        Add(Ui.Setting("Game", "The resolution changes only while this game is open.", gameBox));
+
+        var resBox = new ComboBox { MinWidth = 260, ItemsSource = modes.Select(m => m.ToString()).ToList() };
+        resBox.SelectedIndex = modes.FindIndex(m => m.Width == st.Width && m.Height == st.Height);
+        resBox.SelectionChanged += (_, _) =>
+        {
+            if (resBox.SelectedIndex < 0) return;
+            st.Width = modes[resBox.SelectedIndex].Width; st.Height = modes[resBox.SelectedIndex].Height;
+            SaveStretch();
+        };
+        Add(Ui.Setting("Resolution", string.Format(Loc.T("Your screen is {0}. Missing a resolution? Create it as a custom resolution in your graphics driver."), native.ToString()), resBox));
+
+        Button test = null!;
+        test = Ui.Ghost("Try for 6 seconds", async () =>
+        {
+            test.IsEnabled = false;
+            var error = await Stretched.PreviewAsync(st.Width, st.Height);
+            if (error is not null) Notifications.Post("Performance", "Could not switch the resolution", error);
+            test.IsEnabled = true;
+        });
+        test.IsEnabled = !Stretched.Active;
+        Add(Ui.Setting("Try it", "Switches now and comes back on its own. If the picture has black bars instead of filling the screen, set scaling to Full panel in AMD Software, or to Full-screen in NVIDIA Control Panel.", test, divider: false));
+    }
+
     void BuildOverlay()
     {
         var o = AppSettings.Current.Overlay;
@@ -267,6 +317,8 @@ public sealed class FpsPage : PageBase
             }).Also(b => b.Margin = new Thickness(10, 0, 0, 0)));
         profile.Children.Add(row);
         Add(new Border { Style = Ui.Res<Style>("Surface"), Padding = new Thickness(28), Child = profile, Margin = new Thickness(0, 0, 0, 10) });
+
+        BuildStretched();
 
         Section("GAME");
         Add(Ui.Setting("Game Mode", "Windows gives the game priority and holds back updates and background work while you play.",

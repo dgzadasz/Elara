@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.2
+
+**Resolução esticada**
+
+- Nova seção em FPS e Jogos: enquanto o jogo escolhido (VALORANT, CS2, Fortnite, Apex, Rainbow Six ou Call of Duty) está aberto, o Windows muda para a resolução esticada que você escolher e volta ao normal quando o jogo fecha. Com o jogo em janela em tela cheia, o contador de FPS do ELARA aparece. O ELARA não mexe no jogo, nos arquivos nem na memória dele, e a mudança nunca fica gravada no Windows: se o PC reiniciar, a resolução normal volta.
+- Botão para testar a resolução por 6 segundos.
+- Caixas de seleção com visual novo, arredondado e escuro.
+
+**English**
+
+- Stretched resolution for games played in windowed fullscreen: Windows switches to it while the game runs and back when it closes, so the FPS counter shows. Nothing in the game is touched. Rounded dropdowns.
+
 ## 0.5.1
 
 **Contador de FPS**

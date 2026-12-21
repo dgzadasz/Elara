@@ -954,3 +954,17 @@ PT.update({
     "Games and fullscreen": "Jogos e tela cheia",
     "Games and fullscreen shows it over any game, and over any app in fullscreen, like VALORANT, a video or a browser. If a game in exclusive fullscreen hides it, switch that game to borderless or windowed fullscreen.": "Jogos e tela cheia mostra o contador em qualquer jogo e em qualquer app em tela cheia, como o VALORANT, um vídeo ou o navegador. Se um jogo em tela cheia exclusiva esconder o contador, mude o jogo para janela sem bordas ou janela em tela cheia.",
 })
+# Stretched resolution
+PT.update({
+    "STRETCHED RESOLUTION": "RESOLUÇÃO ESTICADA",
+    "Play stretched in windowed fullscreen, so the FPS counter shows up. While the game runs, Windows switches to the resolution you pick, stretched to fill the screen, and goes back when the game closes. ELARA never touches the game, its files or its memory: it only changes the Windows resolution, like you would in Display settings. That is why it is safe with anti-cheats like Vanguard.": "Jogue esticado em janela em tela cheia, para o contador de FPS aparecer. Enquanto o jogo está aberto, o Windows muda para a resolução que você escolher, esticada para preencher a tela, e volta ao normal quando o jogo fecha. O ELARA nunca mexe no jogo, nos arquivos dele nem na memória dele: só muda a resolução do Windows, como você faria nas Configurações de vídeo. Por isso é seguro com anti-cheats como o Vanguard.",
+    "Stretched resolution in games": "Resolução esticada nos jogos", "On now for {0}.": "Ligada agora para {0}.",
+    "Set the game to Windowed fullscreen (VALORANT: Video, General, Display mode).": "Coloque o jogo em Janela em tela cheia (no VALORANT: Vídeo, Geral, Modo de exibição).",
+    "Game": "Jogo", "The resolution changes only while this game is open.": "A resolução muda só enquanto este jogo está aberto.",
+    "Resolution": "Resolução", "Your screen is {0}. Missing a resolution? Create it as a custom resolution in your graphics driver.": "Sua tela é {0}. Falta alguma resolução? Crie como resolução personalizada no driver da placa de vídeo.",
+    "Try for 6 seconds": "Testar por 6 segundos", "Try it": "Testar",
+    "Switches now and comes back on its own. If the picture has black bars instead of filling the screen, set scaling to Full panel in AMD Software, or to Full-screen in NVIDIA Control Panel.": "Muda agora e volta sozinho. Se aparecerem barras pretas em vez de preencher a tela, coloque o dimensionamento em Painel completo no AMD Software, ou em Tela inteira no Painel de Controle da NVIDIA.",
+    "Stretched resolution on": "Resolução esticada ligada", "Could not switch the resolution": "Não foi possível mudar a resolução",
+    "Your monitor or graphics driver doesn't offer this resolution. Create it as a custom resolution in AMD Software, NVIDIA Control Panel or Intel Graphics.": "Seu monitor ou driver de vídeo não oferece esta resolução. Crie como resolução personalizada no AMD Software, no Painel de Controle da NVIDIA ou no Intel Graphics.",
+    "Windows needs a restart for this resolution.": "O Windows precisa reiniciar para usar esta resolução.", "Windows refused the change (code {0}).": "O Windows recusou a mudança (código {0}).",
+})
