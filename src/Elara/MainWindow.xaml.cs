@@ -52,6 +52,12 @@ public partial class MainWindow : Window
             new("profiles", "Profiles", _ => new ProfilesPage()),
             new("automations", "Automations", _ => new AutomationsPage()),
         ]),
+        new("Ecosystem", "\uE7B8",
+        [
+            new("marketplace", "Marketplace", _ => new MarketplacePage()),
+            new("backup", "Backup", _ => new BackupPage()),
+            new("diagnostics", "Diagnostics", _ => new DiagnosticsPage()),
+        ]),
         new("Community", "\uE716",
         [
             new("community-themes", "Themes", _ => new CommunityThemesPage()),

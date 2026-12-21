@@ -99,6 +99,7 @@ public sealed class AppSettings
     public List<ElaraProfile> Profiles { get; set; } = [];
     public string? ActiveProfile { get; set; }
     public bool Quiet { get; set; }
+    public List<InstalledPackage> Packages { get; set; } = [];
     public List<Automation> Automations { get; set; } = [];
     public List<AutomationRun> AutomationHistory { get; set; } = [];
     public List<Elara.Deskspace.DesktopSetup> Setups { get; set; } = [];
