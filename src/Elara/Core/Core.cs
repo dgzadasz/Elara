@@ -94,6 +94,9 @@ public sealed class AppSettings
     public Elara.Widgets.OverlaySettings Overlay { get; set; } = new();
     public StretchedSettings Stretched { get; set; } = new();
     public string? LastPage { get; set; }
+    public List<Elara.Deskspace.DesktopSetup> Setups { get; set; } = [];
+    public string? ActiveSetup { get; set; }
+    public Elara.Deskspace.RotationSettings Rotation { get; set; } = new();
     public List<string> HomeOrder { get; set; } = [];
     public List<string> HomeHidden { get; set; } = [];
     public int MonitorIntervalSeconds { get; set; } = 2;

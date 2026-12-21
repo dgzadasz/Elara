@@ -21,6 +21,7 @@ public sealed class SearchPalette : Border
     [
         ("wallpapers", "wallpaper background image photo video animated gif live"),
         ("widgets", "widget clock calendar weather music notes cpu ram gpu fps quick launch"),
+        ("setups", "setup setups profile layout save export import rotation automatic"),
         ("themes", "theme mode dark light accent color"),
         ("taskbar", "taskbar alignment search task view transparency"),
         ("start", "start menu layout pins recommendations"),

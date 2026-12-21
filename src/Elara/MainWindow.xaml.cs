@@ -28,6 +28,7 @@ public partial class MainWindow : Window
             new("desktop", "Desktop", _ => new DesktopPage()),
             new("widgets", "Widgets", _ => new WidgetsPage()),
             new("wallpapers", "Wallpapers", _ => new WallpapersPage()),
+            new("setups", "Setup Studio", _ => new SetupStudioPage()),
             new("themes", "Themes", _ => new ThemesPage()),
             new("dock", "Dock", _ => new DockPage()),
             new("taskbar", "Taskbar", _ => new TaskbarPage()),
@@ -137,7 +138,7 @@ public partial class MainWindow : Window
             }
             var last = AppSettings.Current.LastPage;
             Navigate(App.CaptureDir is null && last is not null && Navigation.Any(g => g.Items.Any(i => i.Key == last)) ? last : "overview");
-            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Stretched.Apply(); }
+            if (App.CaptureDir is null) { WidgetHost.Start(); GameOverlay.Apply(); Elara.Deskspace.AnimatedWallpaper.Apply(); Elara.Deskspace.WallpaperRotation.Apply(); Stretched.Apply(); }
             await DeviceService.ScanAsync();
             _poll.Start();
             if (App.CaptureDir is not null) { await CaptureAll(App.CaptureDir); return; }
