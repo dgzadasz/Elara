@@ -27,7 +27,7 @@ public sealed class OverviewPage : PageBase
     static string Greeting()
     {
         var hello = DateTime.Now.Hour switch { < 5 => "Good night", < 12 => "Good morning", < 18 => "Good afternoon", _ => "Good evening" };
-        var name = FirstName();
+        var name = App.CaptureDir is null ? FirstName() : null;
         return name is null ? Loc.T(hello + ".") : string.Format(Loc.T(hello + ", {0}."), name);
     }
 

@@ -74,3 +74,7 @@ Tudo o que aparece na interface executa ação real. Limitações mostradas como
 | 6 Entrega | testes, documentação, compatibilidade |
 
 Regra que vale em todas as fases: nada simulado. Controle sem integração real não aparece; dado indisponível é dito como indisponível.
+
+## Situação após a 0.6.0
+
+Todas as fases planejadas foram entregues na 0.6.0: pesquisa global, Home personalizável e Monitor do sistema; Setup Studio e troca automática de papel de parede; adaptadores de mouse e teclado, perfis por dispositivo e histórico de conexões; perfis do ELARA e automações; Marketplace local, Backup verificado e Diagnóstico. Limitações que continuam: DPI, RGB e macros dependem do protocolo de cada fabricante; temperatura da CPU exige driver de kernel; contador de FPS não aparece sobre jogos em tela cheia exclusiva.

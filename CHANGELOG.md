@@ -1,5 +1,44 @@
 # Changelog
 
+## 0.6.0 · ELARA 2.0
+
+**Fundação**
+
+- Pesquisa global (Ctrl+K ou o botão Pesquisar): páginas, configurações, dispositivos e temas.
+- O ELARA reabre na última página em que você estava.
+- Home nova: saudação com o seu nome, seção Este PC e o link **Personalizar a Home** para esconder e reordenar seções.
+- **Monitor do sistema**: CPU (modelo, uso, frequência, histórico), GPU, memória, discos e sistema, com intervalo de 1 a 10 s. Só mede com a página aberta e não inventa temperatura da CPU.
+
+**Deskspace**
+
+- **Setup Studio**: salve a área de trabalho inteira (papel de parede, animado, cores, barra de tarefas, ícones e widgets) como setup. Editar, duplicar, aplicar com ponto de restauração, exportar e importar `.elarasetup`.
+- **Papel de parede automático**: troca a cada 15 min até 1 dia, dos favoritos, da biblioteca ou de tudo, aleatório ou em sequência.
+
+**Device Hub**
+
+- Adaptadores com APIs do Windows: velocidade do ponteiro, aceleração, rolagem e botão principal do mouse; atraso e taxa de repetição do teclado.
+- **Perfis por dispositivo**, aplicados sozinhos quando o aparelho conecta.
+- **Histórico de conexões**.
+
+**Automação**
+
+- **Perfis** do ELARA: setup, plano de energia, overlay de FPS, troca de papel de parede e modo silencioso em um clique.
+- **Automações**: quando um app abre ou fecha, um dispositivo conecta ou desconecta, num horário, na tomada ou na bateria, ou quando o ELARA inicia; com faixa de horário e dias; aplicam perfil, setup, plano de energia, trocam o papel de parede ou mostram uma notificação. Com histórico. Nunca executam programas ou comandos.
+
+**Ecossistema**
+
+- **Marketplace local**: pacotes `.elarapkg` de setups e perfis, com permissões mostradas antes de instalar e SHA-256 de cada arquivo. Pacotes que fazem mais do que declaram são recusados.
+- **Backup** `.elarabackup` com verificação de integridade e restauração só das partes escolhidas.
+- **Diagnóstico** com evidência, gravidade, atalho para corrigir e relatório sem dados pessoais.
+
+**English**
+
+- Global search (Ctrl+K), last page memory, customizable Home and a live System Monitor.
+- Setup Studio for whole desktops with export/import, plus automatic wallpaper rotation.
+- Windows mouse and keyboard adapters, per-device profiles applied on connect, connection history.
+- ELARA profiles and automations (trigger, time and day conditions, action, history). Automations never run programs.
+- Local marketplace with verified `.elarapkg` packages and declared permissions, verified backups with selective restore, and diagnostics with evidence.
+
 ## 0.5.2
 
 **Resolução esticada**

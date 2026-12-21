@@ -17,11 +17,15 @@
 
 ## Português
 
-O ELARA reúne em um só programa a personalização do Windows, o controle dos seus periféricos e o desempenho nos jogos. Ele tem três módulos:
+O ELARA reúne em um só programa a personalização do Windows, o controle dos seus periféricos e o desempenho nos jogos. Ele tem cinco módulos:
 
-- **Deskspace**: temas, papéis de parede (inclusive animados), widgets, barra de tarefas e menu Iniciar.
-- **Device Hub**: fones, mouses, teclados, controles, receptores e bateria.
-- **Desempenho**: otimização com o WinUtil e contador de FPS por cima dos jogos.
+- **Deskspace**: setups completos, temas, papéis de parede (inclusive animados e com troca automática), widgets, barra de tarefas e menu Iniciar.
+- **Device Hub**: fones, mouses, teclados, controles, receptores, bateria, perfis por dispositivo e histórico de conexões.
+- **Desempenho**: otimização com o WinUtil, monitor do sistema e contador de FPS por cima dos jogos.
+- **Automação**: perfis de um clique e automações do tipo "quando isso acontecer, faça aquilo".
+- **Ecossistema**: pacotes para compartilhar, backup verificado e diagnóstico.
+
+Pesquisa global com **Ctrl+K** e uma Home que você organiza do seu jeito.
 
 Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não simula dispositivos e não inventa porcentagem de bateria. Quando o Windows não expõe uma informação, o ELARA diz isso claramente.
 
@@ -43,6 +47,14 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 - **Wallpaper Engine**: quem já tem o programa pode importar os papéis de parede em vídeo que assinou na Steam.
 - **Não custa FPS**: pausa sozinho quando um jogo ou app está em tela cheia, e também na bateria. Sem som por padrão.
 
+#### Setup Studio
+
+<p align="center"><img src="docs/screenshots/setups.png" width="760"></p>
+
+- Salve a área de trabalho inteira (papel de parede, papel animado, cores, barra de tarefas, ícones e widgets) como um **setup** e troque entre setups com um clique. Cada aplicação cria um ponto de restauração antes.
+- Exporte e importe setups em arquivos `.elarasetup`.
+- **Papel de parede automático**: troca a cada 15 min, 30 min, 1 h, 3 h ou 1 dia, dos favoritos, da biblioteca ou de tudo.
+
 - **10 One-Click Modes**: Clean White, Dark Minimal, Purple Future, Cyberpunk, Soft Beige, Productivity, Gaming, Glassmorphism, Monochrome e Ultra Clean.
 - **Barra de tarefas e Iniciar**: alinhamento, pesquisa, Visão de Tarefas, transparência, cor de destaque e layout do Iniciar. Cada mudança aparece numa prévia ao vivo.
 - **Restauração segura**: antes de qualquer mudança, o ELARA salva o estado atual. Você volta ao seu desktop com um clique.
@@ -60,6 +72,8 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 - **App do fabricante ou hub leve**: quando a marca do aparelho é reconhecida (Logitech, Razer, Corsair, SteelSeries, HyperX e outras), você escolhe entre baixar o app oficial ou usar só o ELARA.
 - **Hub básico**: aparelhos sem app oficial e sem dados de bateria ou DPI recebem um aviso honesto. Mesmo assim, você tem os atalhos certos do Windows para eles.
 - **Foto do seu aparelho**: escolha um PNG transparente do seu modelo e ele substitui a ilustração padrão.
+- **Configurações do Windows por dispositivo**: velocidade do ponteiro, aceleração, rolagem e botão principal do mouse; atraso e taxa de repetição do teclado. Salve como **perfil do dispositivo** e o ELARA aplica sempre que ele conectar. DPI, RGB e macros ficam com o app do fabricante, porque moram no próprio aparelho.
+- **Histórico de conexões** de todos os periféricos.
 
 ### Desempenho
 
@@ -71,6 +85,28 @@ Tudo o que o ELARA mostra é real. Ele não tem botão que não faz nada, não s
 - **Otimização:** usa o [WinUtil do Chris Titus Tech](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`). Você escolhe os ajustes ou uma predefinição (Mínimo, Padrão, Avançado, Gamer) e o ELARA roda o WinUtil com essa seleção, como administrador e com ponto de restauração antes.
 - **Contador de FPS:** overlay por cima dos jogos com FPS, tempo de quadro, 1% low, CPU, GPU, temperatura da GPU, VRAM e RAM. Você escolhe o canto, o que aparece e se fica só nos jogos ou sempre. Ctrl + Alt + F esconde e mostra.
 - **FPS e Jogos:** perfil gamer em um clique, Modo de Jogo, gravação em segundo plano, otimizações para jogos em janela, aceleração do mouse e plano de energia. Tudo pode ser restaurado.
+- **Monitor do sistema:** CPU, GPU, memória, discos e sistema ao vivo, com intervalo configurável. Só mede com a página aberta.
+
+### Automação
+
+| | |
+|---|---|
+| <img src="docs/screenshots/profiles.png" width="440"> | <img src="docs/screenshots/automation-editor.png" width="440"> |
+| **Perfis**: setup, plano de energia, overlay de FPS, troca de papel de parede e modo silencioso em um clique. | **Automações**: gatilho, condição de horário e dias, e uma ação. |
+
+- Gatilhos: um app abre ou fecha, um dispositivo conecta ou desconecta, um horário, tomada ou bateria, ou o ELARA iniciando.
+- Ações: aplicar perfil, aplicar setup, trocar o papel de parede, trocar o plano de energia ou mostrar uma notificação. Tudo com histórico.
+- Automações **nunca executam programas ou comandos**.
+
+### Ecossistema
+
+| | |
+|---|---|
+| <img src="docs/screenshots/backup.png" width="440"> | <img src="docs/screenshots/diagnostics.png" width="440"> |
+| **Backup**: escolha o que entra e restaure só o que quiser. | **Diagnóstico**: cada resultado com a evidência e um atalho para corrigir. |
+
+- **Marketplace local**: compartilhe setups e perfis como `.elarapkg`. Antes de instalar, o ELARA mostra o que o pacote pode mudar; cada arquivo é conferido por SHA-256 e pacotes que fazem mais do que declaram são recusados. Pacotes têm só dados e imagens, nunca programas.
+- **Backup** `.elarabackup` com verificação de integridade.
 
 ### Idiomas
 
@@ -136,11 +172,15 @@ O script gera `dist\ELARA-Setup.exe` e `dist\Elara-portable.zip`. A versão Linu
 
 ## English
 
-ELARA brings Windows customization, peripheral control and game performance together in one program. It has three modules:
+ELARA brings Windows customization, peripheral control and game performance together in one program. It has five modules:
 
-- **Deskspace**: themes, wallpapers (animated too), widgets, taskbar and Start menu.
-- **Device Hub**: headsets, mice, keyboards, controllers, receivers and battery.
-- **Performance**: WinUtil optimization and an in-game FPS counter.
+- **Deskspace**: whole-desktop setups, themes, wallpapers (animated and rotating too), widgets, taskbar and Start menu.
+- **Device Hub**: headsets, mice, keyboards, controllers, receivers, battery, per-device profiles and connection history.
+- **Performance**: WinUtil optimization, a system monitor and an in-game FPS counter.
+- **Automation**: one-click profiles and "when this happens, do that" automations.
+- **Ecosystem**: shareable packages, verified backups and diagnostics.
+
+Global search with **Ctrl+K** and a Home you arrange yourself.
 
 Everything ELARA shows is real. It has no dead buttons, no simulated devices and no invented battery percentages. When Windows doesn't expose something, ELARA says so.
 
@@ -150,6 +190,7 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 - **Widget Studio**: 16 widgets (clock, calendar, CPU, GPU, FPS, weather, music player, quick launch and more) and 8 styles, previewed on your wallpaper, then placed on the desktop as real widgets.
 - **Wallpaper Studio**: masonry library, favorites, history, search, import and an immersive preview.
 - **Animated wallpapers**: video and GIF behind the desktop icons, per monitor, with a free gallery of real timelapses from Wikimedia Commons and import of your Wallpaper Engine video wallpapers. Pauses in fullscreen and on battery, so games keep their FPS.
+- **Setup Studio**: save your whole desktop as a setup and switch in one click, with a restore point first. Export and import `.elarasetup` files. Automatic wallpaper rotation from favorites, library or everything.
 - **10 One-Click Modes**, plus taskbar and Start menu settings with a live preview.
 - **Restore engine**: the current state is saved before every change, so going back takes one click.
 - **Community themes**: `.elara` packages hold settings and one image, never code.
@@ -161,6 +202,8 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 - **Vendor app or lightweight hub**: when a brand is recognized, you choose between the official app and ELARA alone.
 - **Basic hub**: devices with no official app and no battery or DPI data get an honest notice and the right Windows controls.
 - **Your own device picture**: pick a transparent PNG of your model and it replaces the default illustration.
+- **Windows settings per device**: pointer speed, acceleration, scroll and primary button; keyboard repeat delay and rate. Save them as a **device profile** applied every time it connects. DPI, RGB and macros stay with the maker's app.
+- **Connection history** for every peripheral.
 
 ### Performance
 
@@ -172,6 +215,18 @@ Everything ELARA shows is real. It has no dead buttons, no simulated devices and
 - **Optimization:** runs [Chris Titus Tech's WinUtil](https://github.com/ChrisTitusTech/winutil) (`irm https://christitus.com/win | iex`) with the tweaks or preset (Minimal, Standard, Advanced, Gaming) you pick, as administrator, with a restore point first.
 - **FPS counter:** in-game overlay with FPS, frame time, 1% low, CPU, GPU, GPU temperature, VRAM and RAM. Pick the corner, what it shows and whether it appears only in games. Ctrl + Alt + F toggles it.
 - **FPS & Games:** one-click gaming profile, Game Mode, background recording, windowed game optimizations, mouse acceleration and power plan. Everything can be restored.
+- **System Monitor:** live CPU, GPU, memory, storage and system numbers with a configurable interval.
+
+### Automation
+
+- **Profiles** switch desktop setup, power plan, FPS overlay, wallpaper rotation and quiet mode at once.
+- **Automations**: an app opening or closing, a device connecting or disconnecting, a time of day, plugging in or unplugging, or ELARA starting; optional hours and days; then apply a profile or setup, change the wallpaper, switch power plan or notify. With history. They never run programs or commands.
+
+### Ecosystem
+
+- **Local marketplace**: share setups and profiles as `.elarapkg`. Permissions are shown before installing, every file is SHA-256 checked, and a package that does more than it declares is refused.
+- **Backup** `.elarabackup` with an integrity check and selective restore.
+- **Diagnostics** with evidence, severity, a shortcut to fix and a report without personal data.
 
 ### Languages
 

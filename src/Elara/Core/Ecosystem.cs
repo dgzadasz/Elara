@@ -415,7 +415,7 @@ public static class Diagnostics
         {
             try { JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(AppPaths.SettingsFile)); }
             catch (Exception ex) { return new("ELARA", "Settings file", Severity.Problem, ex.Message, Loc.T("Restore a backup in Settings › Backup.")); }
-            return new("ELARA", "Settings file", Severity.Ok, $"{AppPaths.SettingsFile} · {new FileInfo(AppPaths.SettingsFile).Length / 1024} KB");
+            return new("ELARA", "Settings file", Severity.Ok, $"settings.json · {new FileInfo(AppPaths.SettingsFile).Length / 1024} KB");
         });
 
         Check("ELARA", () =>
