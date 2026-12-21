@@ -275,6 +275,47 @@ public sealed class DeviceDetailPage : PageBase
 
         Add(Blocks.Divider(36, 8));
 
+        // Windows settings for this kind of device, and the profile that remembers them
+        var adapters = Adapters.For(d).ToList();
+        if (adapters.Count > 0)
+        {
+            Section("WINDOWS SETTINGS");
+            foreach (var a in adapters)
+                foreach (var st in a.Settings)
+                {
+                    FrameworkElement control;
+                    int now = a.Read(st.Id);
+                    if (st.Choices is { } ch)
+                        control = Ui.Segments(ch, Math.Clamp(now - st.Min, 0, ch.Length - 1), i => a.Write(st.Id, st.Min + i));
+                    else
+                    {
+                        var value = Ui.Text(now.ToString(), "Body", new Thickness(14, 0, 0, 0));
+                        value.Width = 30;
+                        var slider = new Slider { Minimum = st.Min, Maximum = st.Max, Value = now, Width = 220, IsSnapToTickEnabled = true, TickFrequency = 1, VerticalAlignment = VerticalAlignment.Center, Style = Ui.Res<Style>("ThinSlider") };
+                        slider.ValueChanged += (_, e) => { a.Write(st.Id, (int)e.NewValue); value.Text = ((int)e.NewValue).ToString(); };
+                        control = Ui.Row(slider, value);
+                    }
+                    Add(Ui.Setting(st.Name, st.Description, control));
+                }
+            var profile = DeviceProfiles.For(d.Key);
+            Add(Ui.Setting("Device profile",
+                profile is null ? "Save these settings for this device. ELARA applies them every time it connects."
+                                : string.Format(Loc.T("Saved with {0} settings."), profile.Values.Count),
+                Ui.Row(
+                    Ui.Ghost(profile is null ? "Save profile" : "Update profile", () => { DeviceProfiles.SaveCurrent(d); Rebuild(); }),
+                    profile is null ? new Border() : Ui.Ghost("Remove", () => { DeviceProfiles.Delete(d.Key); Rebuild(); }).Spaced(new Thickness(8, 0, 0, 0)))));
+            if (profile is not null)
+                Add(Ui.Setting("Apply when connected", "", Ui.Switch(profile.AutoApply, v => { profile.AutoApply = v; AppSettings.Current.Save(); })));
+        }
+
+        var events = AppSettings.Current.ConnectionHistory.Where(e => e.Key == d.Key).Take(6).ToList();
+        if (events.Count > 0)
+        {
+            Section("RECENT CONNECTIONS");
+            for (int i = 0; i < events.Count; i++)
+                Add(Ui.Setting(Loc.T(events[i].Connected ? "Connected" : "Disconnected"), "", Ui.Text(events[i].Time.ToString("g"), "Muted"), divider: i < events.Count - 1));
+        }
+
         // companion software or the basic-hub notice
         var sw = d.Software;
         bool light = sw is not null && AppSettings.Current.LightweightVendors.Contains(sw.Vendor);
@@ -566,5 +607,36 @@ public static class TextExtensions
     {
         t.Foreground = Ui.Brush(brushKey);
         return t;
+    }
+}
+
+/// <summary>Every connect and disconnect ELARA saw, newest first.</summary>
+public sealed class ConnectionHistoryPage : PageBase
+{
+    public ConnectionHistoryPage() : base("DEVICE HUB", "Connection history", "Every peripheral that connected or disconnected while ELARA was running. Kept on this PC only.") => Build();
+
+    protected override void OnShown() => DeviceService.Changed += Rebuild;
+    protected override void OnHidden() => DeviceService.Changed -= Rebuild;
+
+    protected override void Build()
+    {
+        var h = AppSettings.Current.ConnectionHistory;
+        if (h.Count == 0)
+        {
+            Add(Blocks.Empty("\uE81C", "Nothing yet", "Plug in or turn on a peripheral and it shows up here."));
+            return;
+        }
+        Add(Ui.Ghost("Clear history", () => { h.Clear(); AppSettings.Current.Save(); Rebuild(); }));
+        foreach (var day in h.Take(150).GroupBy(e => e.Time.Date))
+        {
+            Section(day.Key == DateTime.Today ? Loc.T("TODAY") : day.Key.ToString("D").ToUpper());
+            var list = day.ToList();
+            for (int i = 0; i < list.Count; i++)
+            {
+                var e = list[i];
+                var row = Ui.Row(Ui.Dot(e.Connected ? "GoodBrush" : "FaintBrush", 8), Ui.Text(Loc.T(e.Connected ? "Connected" : "Disconnected"), "Muted", new Thickness(10, 0, 18, 0)), Ui.Text(e.Time.ToString("t"), "Muted"));
+                Add(Ui.Setting(e.Name, Loc.T(e.Category), row, divider: i < list.Count - 1));
+            }
+        }
     }
 }

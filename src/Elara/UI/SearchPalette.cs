@@ -28,6 +28,7 @@ public sealed class SearchPalette : Border
         ("dock", "dock launcher"),
         ("desktop", "desktop icons studio preview"),
         ("mydevices", "devices mouse keyboard headset controller bluetooth usb"),
+        ("history", "history connections connected disconnected log devices"),
         ("battery", "battery charge alerts"),
         ("devicesettings", "mouse speed pointer keyboard repeat sound"),
         ("optimization", "optimize winutil tweaks debloat christitus restore point"),

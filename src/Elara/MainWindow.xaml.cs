@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         [
             new("mydevices", "My Devices", _ => new MyDevicesPage()),
             new("battery", "Battery", _ => new BatteryPage()),
+            new("history", "Connection history", _ => new ConnectionHistoryPage()),
             new("devicesettings", "Device Settings", _ => new DeviceSettingsPage()),
         ]),
         new("Performance", "\uEC4A",
@@ -418,7 +419,7 @@ public partial class MainWindow : Window
         WindowState = WindowState.Normal;
         Width = 1360; Height = 860;
         var keys = Navigation.SelectMany(n => n.Items).Select(i => i.Key).ToList();
-        var first = DeviceService.Devices.FirstOrDefault(d => d.Category is not (DeviceCategory.Other or DeviceCategory.UsbDevice));
+        var first = DeviceService.Devices.FirstOrDefault(d => d.Category == DeviceCategory.Keyboard) ?? DeviceService.Devices.FirstOrDefault(d => d.Category is not (DeviceCategory.Other or DeviceCategory.UsbDevice));
         foreach (var key in keys.Append("device"))
         {
             if (key == "device" && first is null) continue;

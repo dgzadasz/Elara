@@ -74,6 +74,8 @@ public sealed class AppSettings
     public bool BatteryNotifications { get; set; } = true;
     public List<int> BatteryThresholds { get; set; } = [50, 30, 20, 10];
     public List<string> KnownDevices { get; set; } = [];
+    public List<Elara.DeviceHub.DeviceProfile> DeviceProfiles { get; set; } = [];
+    public List<Elara.DeviceHub.ConnectionEvent> ConnectionHistory { get; set; } = [];
     public int ScanMinutes { get; set; } = 3;
     public Dictionary<string, string> DeviceImages { get; set; } = [];
     public List<string> LightweightVendors { get; set; } = [];

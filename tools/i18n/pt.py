@@ -1013,3 +1013,20 @@ PT.update({
     "Unsupported setup format.": "Formato de setup não suportado.", "The setup name is missing or too long.": "O nome do setup está vazio ou longo demais.",
     "Too many widgets in this setup.": "Widgets demais neste setup.", "Rejected file inside package: {0}": "Arquivo recusado dentro do pacote: {0}",
 })
+# 2.0 phase 3: device adapters, profiles, history
+PT.update({
+    "WINDOWS SETTINGS": "CONFIGURAÇÕES DO WINDOWS", "Pointer speed": "Velocidade do ponteiro", "Windows pointer speed, 1 to 20. 10 is the default.": "Velocidade do ponteiro do Windows, de 1 a 20. O padrão é 10.",
+    "Enhance pointer precision": "Aprimorar precisão do ponteiro", "Mouse acceleration. Most players turn it off.": "Aceleração do mouse. A maioria dos jogadores desliga.",
+    "Off": "Desligado", "On": "Ligado", "Lines per scroll": "Linhas por rolagem", "How far one wheel notch scrolls.": "Quanto cada clique da rodinha rola.",
+    "Primary button": "Botão principal", "Swap for left-handed use.": "Troque para uso por canhotos.", "Left": "Esquerdo", "Right": "Direito",
+    "Repeat delay": "Atraso de repetição", "Wait before a held key repeats.": "Espera antes de uma tecla segurada repetir.", "Short": "Curto", "Medium": "Médio", "Long": "Longo", "Longest": "Mais longo",
+    "Repeat rate": "Taxa de repetição", "How fast a held key repeats, 0 to 31.": "Velocidade com que uma tecla segurada repete, de 0 a 31.",
+    "Device profile": "Perfil do dispositivo", "Save these settings for this device. ELARA applies them every time it connects.": "Salve estas configurações para este dispositivo. O ELARA aplica sempre que ele conectar.",
+    "Saved with {0} settings.": "Salvo com {0} configurações.", "Save profile": "Salvar perfil", "Update profile": "Atualizar perfil", "Remove": "Remover",
+    "Apply when connected": "Aplicar ao conectar", "Not available without the maker's app: {0}.": "Indisponível sem o app do fabricante: {0}.",
+    "DPI": "DPI", "Polling rate": "Taxa de polling", "Lighting": "Iluminação", "Button remapping": "Remapeamento de botões", "Macros": "Macros", "Key remapping on the keyboard": "Remapeamento de teclas no teclado",
+    "RECENT CONNECTIONS": "CONEXÕES RECENTES", "Connected": "Conectado", "Disconnected": "Desconectado",
+    "Connection history": "Histórico de conexões", "Every peripheral that connected or disconnected while ELARA was running. Kept on this PC only.": "Todo periférico que conectou ou desconectou com o ELARA aberto. Fica só neste PC.",
+    "Nothing yet": "Nada ainda", "Plug in or turn on a peripheral and it shows up here.": "Conecte ou ligue um periférico e ele aparece aqui.", "Clear history": "Limpar histórico", "TODAY": "HOJE",
+    "Device profile applied": "Perfil do dispositivo aplicado",
+})

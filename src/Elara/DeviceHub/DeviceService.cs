@@ -28,7 +28,21 @@ public static class DeviceService
                 if (d.Known is { } m && Enum.TryParse<DeviceCategory>(m.Type, out var cat)) d.Category = cat;
             Devices = list;
             LastScan = DateTime.Now;
-            if (!_firstScan) Diff(previous, list);
+            if (!_firstScan)
+            {
+                Diff(previous, list);
+                var oldKeys = previous.Select(d => d.Key).ToHashSet();
+                var newKeys = list.Select(d => d.Key).ToHashSet();
+                bool Real(DeviceInfo d) => d.Category != DeviceCategory.Other;
+                Application.Current?.Dispatcher.Invoke(() => DeviceProfiles.OnChanges(
+                    list.Where(d => Real(d) && !oldKeys.Contains(d.Key)).ToList(),
+                    previous.Where(d => Real(d) && !newKeys.Contains(d.Key)).ToList()));
+            }
+            else if (App.CaptureDir is null)
+                Application.Current?.Dispatcher.Invoke(() =>
+                {
+                    foreach (var d in list) if (DeviceProfiles.For(d.Key) is { AutoApply: true } p) DeviceProfiles.Apply(p);
+                });
             Remember(list);
             _firstScan = false;
             BatteryMonitor.Track(list);
